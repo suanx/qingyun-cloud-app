@@ -85,98 +85,114 @@ class _LoginScreenState extends State<LoginScreen> {
           physics: qyProtoScrollPhysics,
           padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 32),
           children: <Widget>[
-            const SizedBox(height: 24),
-            Container(
-              width: 64,
-              height: 64,
-              decoration: const BoxDecoration(
-                gradient: LinearGradient(
-                  begin: Alignment.topLeft,
-                  end: Alignment.bottomRight,
-                  colors: <Color>[Color(0xFF4C8DFF), Color(0xFF7FB6FF)],
-                ),
-                borderRadius: BorderRadius.all(Radius.circular(20)),
-                boxShadow: <BoxShadow>[
-                  BoxShadow(
-                    color: Color(0x334C8DFF),
-                    offset: Offset(0, 10),
-                    blurRadius: 24,
-                    spreadRadius: -6,
-                  ),
-                ],
-              ),
-              child: const Icon(Icons.cloud_outlined, size: 34, color: QyColors.onDark),
-            ),
-            const SizedBox(height: 18),
-            Text('欢迎回来', style: Theme.of(context).textTheme.headlineSmall),
-            const SizedBox(height: 6),
-            Text('登录你的账号，文件随时在云上',
-                style: Theme.of(context).textTheme.labelMedium),
-            const SizedBox(height: 28),
-            QyCard(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: <Widget>[
-                  _Field(
-                    controller: _account,
-                    icon: Icons.person_outline,
-                    hint: '用户名或邮箱',
-                    textInputAction: TextInputAction.next,
-                    onSubmitted: (_) => _passwordFocus.requestFocus(),
-                  ),
-                  const Divider(color: QyColors.divider, height: 1),
-                  _Field(
-                    controller: _password,
-                    icon: Icons.lock_outline,
-                    hint: '登录密码',
-                    obscure: _obscure,
-                    focusNode: _passwordFocus,
-                    textInputAction: TextInputAction.done,
-                    onSubmitted: (_) => _submit(),
-                    suffix: IconButton(
-                      icon: Icon(
-                        _obscure ? Icons.visibility_off_outlined : Icons.visibility_outlined,
-                        size: 20,
-                        color: QyColors.muted,
+            const SizedBox(height: 12),
+            // 居中图标 + 标题区：白色圆角图标块带蓝青光晕，与桌面图标同款。
+            Column(
+              crossAxisAlignment: CrossAxisAlignment.center,
+              children: <Widget>[
+                Container(
+                  width: 96,
+                  height: 96,
+                  decoration: const BoxDecoration(
+                    color: Colors.white,
+                    borderRadius: BorderRadius.all(Radius.circular(28)),
+                    boxShadow: <BoxShadow>[
+                      BoxShadow(
+                        color: Color(0x3322C7AC),
+                        blurRadius: 40,
+                        spreadRadius: 4,
                       ),
-                      onPressed: () => setState(() => _obscure = !_obscure),
-                    ),
+                      BoxShadow(
+                        color: Color(0x334C8DFF),
+                        blurRadius: 40,
+                        spreadRadius: 4,
+                      ),
+                    ],
                   ),
-                  const Divider(color: QyColors.divider, height: 1),
-                  _Field(
-                    controller: _totp,
-                    icon: Icons.shield_outlined,
-                    hint: '开启两步验证后填写 6 位验证码',
-                    focusNode: _totpFocus,
-                    keyboardType: TextInputType.number,
-                    maxLength: 6,
-                    textInputAction: TextInputAction.done,
-                    onSubmitted: (_) => _submit(),
+                  child: ShaderMask(
+                    shaderCallback: (bounds) => const LinearGradient(
+                      colors: <Color>[Color(0xFF4C8DFF), Color(0xFF2F6BFF)],
+                      begin: Alignment.topCenter,
+                      end: Alignment.bottomCenter,
+                    ).createShader(bounds),
+                    child: const Icon(Icons.cloud, size: 58, color: Colors.white),
                   ),
-                  if (_error != null) ...<Widget>[
-                    const SizedBox(height: 10),
-                    Row(
-                      children: <Widget>[
-                        const Icon(Icons.error_outline, size: 16, color: QyColors.coral),
-                        const SizedBox(width: 6),
-                        Expanded(
-                          child: Text(
-                            _error!,
-                            style: const TextStyle(fontSize: 12.5, color: QyColors.coral),
-                          ),
-                        ),
-                      ],
+                ),
+                const SizedBox(height: 20),
+                const Text(
+                  '轻云',
+                  style: TextStyle(
+                    fontSize: 30,
+                    fontWeight: FontWeight.w700,
+                    color: QyColors.ink,
+                  ),
+                ),
+                const SizedBox(height: 8),
+                Text(
+                  '欢迎回来，文件随时在云上',
+                  style: Theme.of(context).textTheme.labelMedium,
+                ),
+              ],
+            ),
+            const SizedBox(height: 36),
+            // 表单不再套卡片：输入框胶囊由主题绘制，直接排在背景上。
+            _Field(
+              controller: _account,
+              icon: Icons.person_outline,
+              hint: '用户名或邮箱',
+              textInputAction: TextInputAction.next,
+              onSubmitted: (_) => _passwordFocus.requestFocus(),
+            ),
+            const SizedBox(height: 14),
+            _Field(
+              controller: _password,
+              icon: Icons.lock_outline,
+              hint: '登录密码',
+              obscure: _obscure,
+              focusNode: _passwordFocus,
+              textInputAction: TextInputAction.done,
+              onSubmitted: (_) => _submit(),
+              suffix: IconButton(
+                icon: Icon(
+                  _obscure ? Icons.visibility_off_outlined : Icons.visibility_outlined,
+                  size: 20,
+                  color: QyColors.muted,
+                ),
+                onPressed: () => setState(() => _obscure = !_obscure),
+              ),
+            ),
+            const SizedBox(height: 14),
+            _Field(
+              controller: _totp,
+              icon: Icons.shield_outlined,
+              hint: '开启两步验证后填写 6 位验证码',
+              focusNode: _totpFocus,
+              keyboardType: TextInputType.number,
+              maxLength: 6,
+              textInputAction: TextInputAction.done,
+              onSubmitted: (_) => _submit(),
+            ),
+            if (_error != null) ...<Widget>[
+              const SizedBox(height: 10),
+              Row(
+                children: <Widget>[
+                  const Icon(Icons.error_outline, size: 16, color: QyColors.coral),
+                  const SizedBox(width: 6),
+                  Expanded(
+                    child: Text(
+                      _error!,
+                      style: const TextStyle(fontSize: 12.5, color: QyColors.coral),
                     ),
-                  ],
-                  const SizedBox(height: 16),
-                  QyButton(
-                    _submitting ? '登录中…' : '登 录',
-                    onPressed: _submitting ? null : _submit,
                   ),
                 ],
               ),
+            ],
+            const SizedBox(height: 24),
+            QyButton(
+              _submitting ? '登录中…' : '登 录',
+              onPressed: _submitting ? null : _submit,
             ),
-            const SizedBox(height: 18),
+            const SizedBox(height: 28),
             const ProtoFootNote(
               '没有账号？在网页端注册后使用同一账号登录',
               padding: EdgeInsets.zero,
