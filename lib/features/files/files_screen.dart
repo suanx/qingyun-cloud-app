@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:go_router/go_router.dart';
 import 'package:qingyun_ui_kit/qingyun_ui_kit.dart';
 import '../../core/models/cloud_models.dart';
@@ -554,6 +555,13 @@ class _FilesScreenState extends State<FilesScreen> {
                   style: const TextStyle(fontSize: 13.5)),
               onTap: () => Navigator.of(ctx).pop('open'),
             ),
+            if (!file.isDir)
+              ListTile(
+                dense: true,
+                leading: const Icon(Icons.share, size: 20, color: QyColors.primary),
+                title: const Text('分享', style: TextStyle(fontSize: 13.5)),
+                onTap: () => Navigator.of(ctx).pop('share'),
+              ),
             if (AdminGate.instance.isAdmin) ...<Widget>[
               ListTile(
                 dense: true,
@@ -592,6 +600,8 @@ class _FilesScreenState extends State<FilesScreen> {
     if (action == null || !mounted) return;
     if (action == 'open') {
       _openItem(file);
+    } else if (action == 'share') {
+      await _shareFile(file);
     } else if (action == 'rename') {
       await _rename(file);
     } else if (action == 'move') {
@@ -600,6 +610,20 @@ class _FilesScreenState extends State<FilesScreen> {
       await _deleteIds(<String>[file.id]);
     } else if (action == 'details') {
       _showDetails(file);
+    }
+  }
+
+  Future<void> _shareFile(CloudFile file) async {
+    try {
+      final String url = await _repo.shareFile(file.id, expireDays: 7);
+      await Clipboard.setData(ClipboardData(text: url));
+      if (!mounted) return;
+      showQyToast(context, '分享链接已复制', success: true);
+    } on ApiException catch (e) {
+      if (mounted) showQyToast(context, '分享失败：${e.message}');
+    } catch (error, stack) {
+      ErrorReporter.report(error, stack, context: 'files_screen#share');
+      if (mounted) showQyToast(context, '分享失败，请稍后重试');
     }
   }
 
