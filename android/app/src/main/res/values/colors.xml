@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <color name="launch_background_color">#FFFFFF</color>
-    <!-- adaptive icon 背景：与新图标（白底蓝云+光晕）同为纯白 -->
+    <!-- adaptive icon 背景：纯白底、居中渐变蓝云，无光晕（与登录页图标同款） -->
     <color name="ic_launcher_background">#FFFFFFFF</color>
 </resources>

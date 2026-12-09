@@ -14,6 +14,7 @@ export 'components/qy_card.dart';
 export 'components/qy_list_tile.dart';
 export 'components/qy_progress_bar.dart';
 export 'components/qy_bottom_nav.dart';
+export 'components/qy_line_icon.dart';
 export 'components/qy_empty_state.dart';
 export 'components/qy_toast.dart';
 export 'router/qy_routes.dart';

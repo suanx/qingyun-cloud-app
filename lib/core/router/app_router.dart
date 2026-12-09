@@ -20,7 +20,9 @@ import '../../features/storage/storage_screen.dart';
 import '../../features/transfers/transfers_screen.dart';
 import '../../features/trash/trash_screen.dart';
 import '../models/cloud_models.dart';
+import '../network/api_exception.dart';
 import '../network/token_store.dart';
+import '../utils/upload_helper.dart';
 
 /// App 路由表：对齐高保真原型的 8 个页面。
 ///
@@ -92,24 +94,32 @@ abstract final class AppRouter {
     routes: <RouteBase>[
       GoRoute(path: login, builder: (_, __) => const LoginScreen()),
       StatefulShellRoute.indexedStack(
-        builder: (_, __, navigationShell) => QyTabShell(navigationShell: navigationShell),
+        builder: (_, __, navigationShell) =>
+            QyTabShell(navigationShell: navigationShell),
         branches: <StatefulShellBranch>[
           StatefulShellBranch(routes: <RouteBase>[
-            GoRoute(path: QyRoutes.home, builder: (_, __) => const HomeScreen()),
+            GoRoute(
+                path: QyRoutes.home, builder: (_, __) => const HomeScreen()),
           ]),
           StatefulShellBranch(routes: <RouteBase>[
-            GoRoute(path: QyRoutes.files, builder: (_, __) => const FilesScreen()),
+            GoRoute(
+                path: QyRoutes.files, builder: (_, __) => const FilesScreen()),
           ]),
           StatefulShellBranch(routes: <RouteBase>[
-            GoRoute(path: QyRoutes.transfers, builder: (_, __) => const TransfersScreen()),
+            GoRoute(
+                path: QyRoutes.transfers,
+                builder: (_, __) => const TransfersScreen()),
           ]),
           StatefulShellBranch(routes: <RouteBase>[
-            GoRoute(path: QyRoutes.profile, builder: (_, __) => const ProfileScreen()),
+            GoRoute(
+                path: QyRoutes.profile,
+                builder: (_, __) => const ProfileScreen()),
           ]),
         ],
       ),
       GoRoute(path: QyRoutes.search, builder: (_, __) => const SearchScreen()),
-      GoRoute(path: QyRoutes.storage, builder: (_, __) => const StorageScreen()),
+      GoRoute(
+          path: QyRoutes.storage, builder: (_, __) => const StorageScreen()),
       GoRoute(path: QyRoutes.trash, builder: (_, __) => const TrashScreen()),
       GoRoute(path: myShares, builder: (_, __) => const SharesScreen()),
       GoRoute(path: adminVip, builder: (_, __) => const AdminVipScreen()),
@@ -147,10 +157,25 @@ class QyTabShell extends StatelessWidget {
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: QyColors.canvas,
+      extendBody: true,
       // 不加 SafeArea：头图渐变需延伸到透明状态栏之下，
       // 各页面顶部自带 54~58 的 padding 避开系统状态栏图标。
       body: ColoredBox(color: QyColors.canvas, child: navigationShell),
       bottomNavigationBar: QyBottomNav(
+        onAdd: () async {
+          try {
+            final file = await UploadHelper.pickAndUpload();
+            if (file == null || !context.mounted) return;
+            showQyToast(context, '已上传 ${file.name}', success: true);
+          } on ApiException catch (e) {
+            if (e.isCancelled || !context.mounted) return;
+            showQyToast(context, '上传失败：${e.message}', success: false);
+          } catch (e) {
+            if (context.mounted) {
+              showQyToast(context, '上传失败：$e', success: false);
+            }
+          }
+        },
         currentIndex: navigationShell.currentIndex,
         onChanged: (int index) => navigationShell.goBranch(
           index,

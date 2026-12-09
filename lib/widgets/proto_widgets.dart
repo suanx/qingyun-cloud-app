@@ -28,23 +28,30 @@ abstract final class ProtoText {
     color: QyColors.ink,
   );
   static const TextStyle navTitle = TextStyle(
-    fontSize: 17,
+    fontSize: 24,
     fontWeight: FontWeight.w600,
     letterSpacing: -0.2,
     color: QyColors.ink,
   );
-  static const TextStyle navSub = TextStyle(fontSize: 11, color: QyColors.muted);
+  static const TextStyle navSub =
+      TextStyle(fontSize: 11, color: QyColors.muted);
   static const TextStyle section = TextStyle(
-    fontSize: 15,
+    fontSize: 19,
     fontWeight: FontWeight.w600,
     color: QyColors.ink,
   );
-  static const TextStyle sectionMore = TextStyle(fontSize: 12, color: QyColors.muted);
-  static const TextStyle label11 = TextStyle(fontSize: 11, color: QyColors.muted);
-  static const TextStyle label105 = TextStyle(fontSize: 10.5, color: QyColors.muted);
-  static const TextStyle label12 = TextStyle(fontSize: 12, color: QyColors.muted);
-  static const TextStyle hint105 = TextStyle(fontSize: 10.5, color: QyColors.hint);
-  static const TextStyle body125 = TextStyle(fontSize: 12.5, color: Color(0xFF475467));
+  static const TextStyle sectionMore =
+      TextStyle(fontSize: 12, color: QyColors.muted);
+  static const TextStyle label11 =
+      TextStyle(fontSize: 11, color: QyColors.muted);
+  static const TextStyle label105 =
+      TextStyle(fontSize: 10.5, color: QyColors.muted);
+  static const TextStyle label12 =
+      TextStyle(fontSize: 12, color: QyColors.muted);
+  static const TextStyle hint105 =
+      TextStyle(fontSize: 10.5, color: QyColors.hint);
+  static const TextStyle body125 =
+      TextStyle(fontSize: 12.5, color: Color(0xFF475467));
   static const TextStyle body13 = TextStyle(fontSize: 13, color: QyColors.ink);
   static const TextStyle name135 = TextStyle(
     fontSize: 13.5,
@@ -71,8 +78,8 @@ class ProtoIconButton extends StatelessWidget {
     required this.icon,
     required this.onTap,
     this.glass = false,
-    this.color = const Color(0xFF344054),
-    this.size = 21,
+    this.color = Colors.black,
+    this.size = 26,
   });
 
   final IconData icon;
@@ -88,15 +95,8 @@ class ProtoIconButton extends StatelessWidget {
       child: Container(
         width: 34,
         height: 34,
-        decoration: BoxDecoration(
-          color: glass ? const Color(0xB8FFFFFF) : Colors.transparent,
-          shape: BoxShape.circle,
-          boxShadow: glass
-              ? const <BoxShadow>[
-                  BoxShadow(color: Color(0x1A2F6BFF), blurRadius: 8, offset: Offset(0, 2)),
-                ]
-              : null,
-        ),
+        decoration: const BoxDecoration(
+            color: Colors.transparent, shape: BoxShape.circle),
         child: Icon(icon, size: size, color: color),
       ),
     );
@@ -132,7 +132,10 @@ class ProtoNav extends StatelessWidget {
         padding: const EdgeInsets.fromLTRB(16, 54, 16, 12),
         child: Row(
           children: <Widget>[
-            if (leading != null) ...<Widget>[leading!, const SizedBox(width: 12)],
+            if (leading != null) ...<Widget>[
+              leading!,
+              const SizedBox(width: 12)
+            ],
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -230,21 +233,15 @@ class ProtoChip extends StatelessWidget {
         curve: qyProtoCurve,
         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 7),
         decoration: BoxDecoration(
-          color: active ? QyColors.primary : QyColors.surface,
-          border: Border.all(color: active ? QyColors.primary : QyColors.border),
-          borderRadius: const BorderRadius.all(Radius.circular(20)),
-          boxShadow: active
-              ? const <BoxShadow>[
-                  BoxShadow(color: Color(0x402F6BFF), blurRadius: 12, offset: Offset(0, 4)),
-                ]
-              : null,
+          color: active ? const Color(0xFFE3EEFF) : const Color(0xFFF2F4F7),
+          borderRadius: const BorderRadius.all(Radius.circular(10)),
         ),
         child: Text(
           label,
           style: TextStyle(
             fontSize: 12.5,
             fontWeight: active ? FontWeight.w500 : FontWeight.w400,
-            color: active ? QyColors.onDark : const Color(0xFF475467),
+            color: active ? QyColors.primary : const Color(0xFF667085),
           ),
         ),
       ),
@@ -322,7 +319,8 @@ class ProtoTypeIcon extends StatelessWidget {
 
 /// 居中浅灰脚注。
 class ProtoFootNote extends StatelessWidget {
-  const ProtoFootNote(this.text, {super.key, this.padding = const EdgeInsets.symmetric(vertical: 18)});
+  const ProtoFootNote(this.text,
+      {super.key, this.padding = const EdgeInsets.symmetric(vertical: 18)});
 
   final String text;
   final EdgeInsetsGeometry padding;

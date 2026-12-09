@@ -1,51 +1,98 @@
 import 'package:flutter/material.dart';
 
-import '../theme/qy_colors.dart';
 import '../theme/qy_tokens.dart';
+import 'qy_line_icon.dart';
 import 'qy_page_transitions.dart';
 
-/// 原型底部导航：4 个 Tab，白色 94% 底 + 顶部分割线，高 74。
-/// 选中态为蓝色图标 + 蓝色加粗文字（原型没有实心圆徽标）。
+/// 悬浮白色胶囊底栏：首页 / 文件 / 中间加号 / 传输 / 我的。
+/// 中心加号为独立上传操作，不占 Tab 索引。
 class QyBottomNav extends StatelessWidget {
   const QyBottomNav({
     super.key,
     required this.currentIndex,
     required this.onChanged,
+    this.onAdd,
   });
 
   final int currentIndex;
   final ValueChanged<int> onChanged;
-
-  static const List<IconData> _icons = <IconData>[
-    Icons.cloud,
-    Icons.folder_open,
-    Icons.swap_vert,
-    Icons.person_outline,
-  ];
+  final VoidCallback? onAdd;
 
   static const List<String> _labels = <String>['首页', '文件', '传输', '我的'];
 
   @override
   Widget build(BuildContext context) {
-    return DecoratedBox(
-      decoration: const BoxDecoration(
-        color: QyColors.navWhite,
-        border: Border(top: BorderSide(color: QyColors.border, width: 1)),
-      ),
-      child: SizedBox(
-        height: QyTokens.navHeight,
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(8, 8, 8, 18),
-          child: Row(
-            children: <Widget>[
-              for (var i = 0; i < _labels.length; i++)
-                Expanded(child: _Tab(
-                  icon: _icons[i],
-                  label: _labels[i],
-                  active: i == currentIndex,
-                  onTap: () => onChanged(i),
-                )),
+    return SafeArea(
+      top: false,
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(14, 0, 14, 12),
+        child: DecoratedBox(
+          decoration: const BoxDecoration(
+            color: Colors.white,
+            borderRadius: BorderRadius.all(Radius.circular(33)),
+            boxShadow: <BoxShadow>[
+              BoxShadow(
+                  color: Color(0x1A000000),
+                  blurRadius: 24,
+                  offset: Offset(0, 6)),
             ],
+          ),
+          child: SizedBox(
+            height: 66,
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 6),
+              child: Row(
+                children: <Widget>[
+                  Expanded(
+                      child: _Tab(
+                          index: 0,
+                          label: _labels[0],
+                          active: currentIndex == 0,
+                          onTap: () => onChanged(0))),
+                  Expanded(
+                      child: _Tab(
+                          index: 1,
+                          label: _labels[1],
+                          active: currentIndex == 1,
+                          onTap: () => onChanged(1))),
+                  SizedBox(
+                    width: 70,
+                    height: 66,
+                    child: Center(
+                      child: GestureDetector(
+                        behavior: HitTestBehavior.opaque,
+                        onTap: onAdd,
+                        child: const SizedBox(
+                          width: 62,
+                          height: 44,
+                          child: DecoratedBox(
+                            decoration: BoxDecoration(
+                              color: Colors.black,
+                              borderRadius:
+                                  BorderRadius.all(Radius.circular(22)),
+                            ),
+                            child:
+                                Icon(Icons.add, size: 28, color: Colors.white),
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                  Expanded(
+                      child: _Tab(
+                          index: 2,
+                          label: _labels[2],
+                          active: currentIndex == 2,
+                          onTap: () => onChanged(2))),
+                  Expanded(
+                      child: _Tab(
+                          index: 3,
+                          label: _labels[3],
+                          active: currentIndex == 3,
+                          onTap: () => onChanged(3))),
+                ],
+              ),
+            ),
           ),
         ),
       ),
@@ -54,14 +101,13 @@ class QyBottomNav extends StatelessWidget {
 }
 
 class _Tab extends StatelessWidget {
-  const _Tab({
-    required this.icon,
-    required this.label,
-    required this.active,
-    required this.onTap,
-  });
+  const _Tab(
+      {required this.index,
+      required this.label,
+      required this.active,
+      required this.onTap});
 
-  final IconData icon;
+  final int index;
   final String label;
   final bool active;
   final VoidCallback onTap;
@@ -71,32 +117,54 @@ class _Tab extends StatelessWidget {
     return GestureDetector(
       behavior: HitTestBehavior.opaque,
       onTap: onTap,
-      child: Column(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: <Widget>[
-          AnimatedScale(
-            scale: active ? 1.04 : 1,
-            duration: QyTokens.shortMotion,
-            curve: qyProtoCurve,
-            child: Icon(
-              icon,
-              size: 23,
-              color: active ? QyColors.primary : QyColors.muted,
+      child: SizedBox(
+        height: 66,
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: <Widget>[
+            AnimatedScale(
+              scale: active ? 1.04 : 1,
+              duration: QyTokens.shortMotion,
+              curve: qyProtoCurve,
+              child: _NavIcon(index: index, active: active),
             ),
-          ),
-          const SizedBox(height: 3),
-          AnimatedDefaultTextStyle(
-            duration: QyTokens.shortMotion,
-            curve: qyProtoCurve,
-            style: TextStyle(
-              fontSize: 10,
-              fontWeight: active ? FontWeight.w600 : FontWeight.w400,
-              color: active ? QyColors.primary : QyColors.muted,
+            const SizedBox(height: 3),
+            Text(
+              label,
+              maxLines: 1,
+              style: TextStyle(
+                fontSize: 10.5,
+                fontWeight: active ? FontWeight.w600 : FontWeight.w400,
+                color: Colors.black,
+              ),
             ),
-            child: Text(label),
-          ),
-        ],
+          ],
+        ),
       ),
+    );
+  }
+}
+
+class _NavIcon extends StatelessWidget {
+  const _NavIcon({required this.index, required this.active});
+
+  final int index;
+  final bool active;
+
+  static const List<QyLineIconKind> _kinds = <QyLineIconKind>[
+    QyLineIconKind.home,
+    QyLineIconKind.cloud,
+    QyLineIconKind.transfer,
+    QyLineIconKind.smile,
+  ];
+
+  @override
+  Widget build(BuildContext context) {
+    return QyLineIcon(
+      kind: _kinds[index],
+      size: 27,
+      color: const Color(0xFF1A1A1A),
+      filled: active,
     );
   }
 }

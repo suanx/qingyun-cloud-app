@@ -1,46 +1,29 @@
 # 轻云 App 启动图标
 
-采用「方案 A · 渐变云」（见 `轻云-桌面图标方案`）：亮蓝 → 薄荷 125° 渐变底、
-白色圆润云朵 + 上传箭头。色值来自 `DESIGN_SPEC.md`：
-
-| 用途 | 色值 |
-| --- | --- |
-| 渐变起点 | `#2F6BFF` |
-| 渐变中点 | `#4E8BFF` |
-| 渐变终点 | `#37C9B4` |
-| 云朵 / 箭头 | `#FFFFFF` |
+与登录页图标同款：纯白底、居中 Material `Icons.cloud` 云朵、云宽占图标约 60%、
+垂直渐变 `#4C8DFF`（顶）→ `#2F6BFF`（底），无光晕、无文字、无预绘圆角，
+系统遮罩负责切圆角。
 
 ## 设计源文件
 
-`docs/assets/app-icon-master.png` —— **1024×1024、不透明、内容铺满画布**。
-这是唯一母版：无外部背景、无投影、无圆角、无文字，系统遮罩负责切圆角。
-重出任何尺寸都从它缩放，不要再回到带浅灰底和投影的提案展示图。
+`docs/assets/app-icon-master.png` —— 1024×1024、不透明、纯白底，云宽 60% 居中。
+这是唯一母版，重出任何尺寸都从它缩放。
 
 ## 落地结构
 
 ### Android
 | 资源 | 说明 |
 | --- | --- |
-| `mipmap-{mdpi,hdpi,xhdpi,xxhdpi,xxxhdpi}/ic_launcher.png` | 48/72/96/144/192 legacy 图标，自带 squircle 圆角 + 透明四角 |
-| `mipmap-anydpi-v26/ic_launcher.xml` | API 26+ 自适应图标，引用下面两层 |
-| `drawable/ic_launcher_background_gradient.xml` | 背景层：`shape` 渐变，angle 315（左上→右下，等价 CSS 125deg） |
-| `drawable/ic_launcher_foreground.xml` | 前景层：**矢量**云朵 + 箭头，108dp 画布、图形占中心 60dp（66dp 安全区内） |
-| `values/colors.xml` 的 `ic_launcher_background` | 兼容项，已同步为主蓝；adaptive 不再引用 |
+| `mipmap-{mdpi,hdpi,xhdpi,xxhdpi,xxxhdpi}/ic_launcher.png` | 48/72/96/144/192 legacy 图标，纯白底、云宽 60% |
+| `mipmap-anydpi-v26/ic_launcher.xml` | API 26+ 自适应图标 |
+| `values/colors.xml` 的 `ic_launcher_background` | 自适应背景层，纯白 `#FFFFFFFF` |
+| `mipmap-{...}/ic_launcher_foreground.png` | 108/162/216/324/432 前景层，透明底；云宽占画布 40%，经 72/108 可见区裁切后在桌面呈现约 60% |
 
-已删除 `mipmap/ic_launcher.xml`（旧的钢青蓝 `#4A7386` + 黄色 vector），
-避免无密度限定的默认资源在某些设备上串出旧图标。API < 26 由各密度 PNG 覆盖。
-
-前景矢量是从方案 A 原图的云朵/箭头轮廓提取并简化得到（73 个点），
-因此自适应图标与 legacy 位图的形状完全一致，且任意密度都清晰。
+### iOS
+`ios/Runner/Assets.xcassets/AppIcon.appiconset/icon-1024.png` 与母版一致（纯白底、云宽 60%、不透明）。
 
 ## 更换流程
 
-1. 替换 `docs/assets/app-icon-master.png`
-2. 重新生成 5 个密度 legacy PNG（加 squircle 圆角 alpha）
-3. 若云形改了，重新提取轮廓更新 `drawable/ic_launcher_foreground.xml` 的 `pathData`
-4. 渐变色改了，更新 `ic_launcher_background_gradient.xml` 的三个色值
-
-## 未覆盖
-
-- Windows `.ico` / macOS `.icns`：本仓库是 Flutter Android 工程，无桌面端目录
-- Android 启动屏 `drawable/launch_background.xml` 仍是纯白，未随图标改动
+1. 按上表比例重新生成母版、5 个密度 legacy + foreground、iOS 1024
+2. 云形为 Material filled cloud 路径（24×24 viewport，实际轮廓 24×16），不要拉成正方形
+3. 渐变或底色改了，同步更新本文与 `colors.xml`

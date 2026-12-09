@@ -111,33 +111,37 @@ class _FilesScreenState extends State<FilesScreen> {
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: <Widget>[
-            const Padding(
-              padding: EdgeInsets.fromLTRB(16, 16, 16, 6),
-              child: Align(
-                alignment: Alignment.centerLeft,
-                child: Text('排序方式',
-                    style: TextStyle(
-                        fontSize: 15,
-                        fontWeight: FontWeight.w600,
-                        color: QyColors.ink)),
-              ),
-            ),
-            for (final FileSort option in FileSort.values)
-              ListTile(
-                dense: true,
-                leading: Icon(
-                  option == _sort ? Icons.radio_button_checked : Icons.radio_button_unchecked,
-                  size: 19,
-                  color: option == _sort ? QyColors.primary : QyColors.hint,
+              const Padding(
+                padding: EdgeInsets.fromLTRB(16, 16, 16, 6),
+                child: Align(
+                  alignment: Alignment.centerLeft,
+                  child: Text('排序方式',
+                      style: TextStyle(
+                          fontSize: 15,
+                          fontWeight: FontWeight.w600,
+                          color: QyColors.ink)),
                 ),
-                title: Text(option.label,
-                    style: const TextStyle(fontSize: 13.5, color: QyColors.ink)),
-                subtitle: Text(option.description,
-                    style: const TextStyle(fontSize: 11, color: QyColors.muted)),
-                onTap: () => Navigator.of(ctx).pop(option),
               ),
-            const SizedBox(height: 8),
-          ],
+              for (final FileSort option in FileSort.values)
+                ListTile(
+                  dense: true,
+                  leading: Icon(
+                    option == _sort
+                        ? Icons.radio_button_checked
+                        : Icons.radio_button_unchecked,
+                    size: 19,
+                    color: option == _sort ? QyColors.primary : QyColors.hint,
+                  ),
+                  title: Text(option.label,
+                      style:
+                          const TextStyle(fontSize: 13.5, color: QyColors.ink)),
+                  subtitle: Text(option.description,
+                      style:
+                          const TextStyle(fontSize: 11, color: QyColors.muted)),
+                  onTap: () => Navigator.of(ctx).pop(option),
+                ),
+              const SizedBox(height: 8),
+            ],
           ),
         ),
       ),
@@ -159,68 +163,84 @@ class _FilesScreenState extends State<FilesScreen> {
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: <Widget>[
-            const Padding(
-              padding: EdgeInsets.fromLTRB(16, 16, 16, 6),
-              child: Align(
-                alignment: Alignment.centerLeft,
-                child: Text('更多操作',
-                    style: TextStyle(
-                        fontSize: 15,
-                        fontWeight: FontWeight.w600,
-                        color: QyColors.ink)),
+              const Padding(
+                padding: EdgeInsets.fromLTRB(16, 16, 16, 6),
+                child: Align(
+                  alignment: Alignment.centerLeft,
+                  child: Text('更多操作',
+                      style: TextStyle(
+                          fontSize: 15,
+                          fontWeight: FontWeight.w600,
+                          color: QyColors.ink)),
+                ),
               ),
-            ),
-            if (AdminGate.instance.isAdmin)
+              if (AdminGate.instance.isAdmin)
+                ListTile(
+                  dense: true,
+                  leading: const Icon(Icons.cloud_upload_outlined,
+                      size: 20, color: QyColors.primary),
+                  title: const Text('上传文件', style: TextStyle(fontSize: 13.5)),
+                  onTap: () => Navigator.of(ctx).pop('upload'),
+                ),
+              if (AdminGate.instance.isAdmin)
+                ListTile(
+                  dense: true,
+                  leading: const Icon(Icons.checklist,
+                      size: 20, color: QyColors.primary),
+                  title: const Text('批量管理', style: TextStyle(fontSize: 13.5)),
+                  subtitle: const Text('多选后批量删除或移动',
+                      style: TextStyle(fontSize: 11, color: QyColors.muted)),
+                  onTap: () => Navigator.of(ctx).pop('select'),
+                ),
               ListTile(
                 dense: true,
-                leading: const Icon(Icons.checklist, size: 20, color: QyColors.primary),
-                title: const Text('批量管理', style: TextStyle(fontSize: 13.5)),
-                subtitle: const Text('多选后批量删除或移动',
-                    style: TextStyle(fontSize: 11, color: QyColors.muted)),
-                onTap: () => Navigator.of(ctx).pop('select'),
+                leading:
+                    const Icon(Icons.sort, size: 20, color: QyColors.primary),
+                title: Text('排序方式 · ${_sort.label}',
+                    style: const TextStyle(fontSize: 13.5)),
+                onTap: () => Navigator.of(ctx).pop('sort'),
               ),
-            ListTile(
-              dense: true,
-              leading: const Icon(Icons.sort, size: 20, color: QyColors.primary),
-              title: Text('排序方式 · ${_sort.label}',
-                  style: const TextStyle(fontSize: 13.5)),
-              onTap: () => Navigator.of(ctx).pop('sort'),
-            ),
-            if (AdminGate.instance.isAdmin)
+              if (AdminGate.instance.isAdmin)
+                ListTile(
+                  dense: true,
+                  leading: const Icon(Icons.create_new_folder,
+                      size: 20, color: QyColors.primary),
+                  title: const Text('新建文件夹', style: TextStyle(fontSize: 13.5)),
+                  onTap: () => Navigator.of(ctx).pop('mkdir'),
+                ),
               ListTile(
                 dense: true,
-                leading: const Icon(Icons.create_new_folder, size: 20, color: QyColors.primary),
-                title: const Text('新建文件夹', style: TextStyle(fontSize: 13.5)),
-                onTap: () => Navigator.of(ctx).pop('mkdir'),
+                leading: const Icon(Icons.refresh,
+                    size: 20, color: QyColors.primary),
+                title: const Text('刷新列表', style: TextStyle(fontSize: 13.5)),
+                onTap: () => Navigator.of(ctx).pop('refresh'),
               ),
-            ListTile(
-              dense: true,
-              leading: const Icon(Icons.refresh, size: 20, color: QyColors.primary),
-              title: const Text('刷新列表', style: TextStyle(fontSize: 13.5)),
-              onTap: () => Navigator.of(ctx).pop('refresh'),
-            ),
-            if (_pid != 0) ...<Widget>[
-              ListTile(
-                dense: true,
-                leading: const Icon(Icons.arrow_upward, size: 20, color: QyColors.primary),
-                title: const Text('返回上一级', style: TextStyle(fontSize: 13.5)),
-                onTap: () => Navigator.of(ctx).pop('up'),
-              ),
-              ListTile(
-                dense: true,
-                leading: const Icon(Icons.home_outlined, size: 20, color: QyColors.primary),
-                title: const Text('回到根目录', style: TextStyle(fontSize: 13.5)),
-                onTap: () => Navigator.of(ctx).pop('root'),
-              ),
+              if (_pid != 0) ...<Widget>[
+                ListTile(
+                  dense: true,
+                  leading: const Icon(Icons.arrow_upward,
+                      size: 20, color: QyColors.primary),
+                  title: const Text('返回上一级', style: TextStyle(fontSize: 13.5)),
+                  onTap: () => Navigator.of(ctx).pop('up'),
+                ),
+                ListTile(
+                  dense: true,
+                  leading: const Icon(Icons.home_outlined,
+                      size: 20, color: QyColors.primary),
+                  title: const Text('回到根目录', style: TextStyle(fontSize: 13.5)),
+                  onTap: () => Navigator.of(ctx).pop('root'),
+                ),
+              ],
+              const SizedBox(height: 8),
             ],
-            const SizedBox(height: 8),
-          ],
           ),
         ),
       ),
     );
     if (action == null || !mounted) return;
-    if (action == 'select') {
+    if (action == 'upload') {
+      await _upload();
+    } else if (action == 'select') {
       setState(() {
         _selectionMode = true;
         _selected.clear();
@@ -363,7 +383,9 @@ class _FilesScreenState extends State<FilesScreen> {
       showQyToast(context, '已重命名为「$clean」', success: true);
       await _load();
     } on ApiException catch (error) {
-      if (mounted) showQyToast(context, '重命名失败：${error.message}', success: false);
+      if (mounted) {
+        showQyToast(context, '重命名失败：${error.message}', success: false);
+      }
     } catch (error, stack) {
       ErrorReporter.report(error, stack, context: 'files_screen#rename');
       if (mounted) showQyToast(context, '重命名失败，请稍后重试', success: false);
@@ -441,7 +463,9 @@ class _FilesScreenState extends State<FilesScreen> {
       _exitSelection();
       await _load();
     } on ApiException catch (error) {
-      if (mounted) showQyToast(context, '移动失败：${error.message}', success: false);
+      if (mounted) {
+        showQyToast(context, '移动失败：${error.message}', success: false);
+      }
     } catch (error, stack) {
       ErrorReporter.report(error, stack, context: 'files_screen#move');
       if (mounted) showQyToast(context, '移动失败，请稍后重试', success: false);
@@ -483,7 +507,9 @@ class _FilesScreenState extends State<FilesScreen> {
       _exitSelection();
       await _load();
     } on ApiException catch (error) {
-      if (mounted) showQyToast(context, '删除失败：${error.message}', success: false);
+      if (mounted) {
+        showQyToast(context, '删除失败：${error.message}', success: false);
+      }
     } catch (error, stack) {
       ErrorReporter.report(error, stack, context: 'files_screen#delete');
       if (mounted) showQyToast(context, '删除失败，请稍后重试', success: false);
@@ -503,14 +529,19 @@ class _FilesScreenState extends State<FilesScreen> {
           children: <Widget>[
             _DetailRow(label: '名称', value: file.name),
             _DetailRow(label: '类型', value: file.isDir ? '文件夹' : '文件'),
-            _DetailRow(label: '分类', value: file.isDir ? '—' : file.category.label),
             _DetailRow(
-                label: '大小', value: file.isDir ? '—' : (file.sizeLabel.isEmpty ? '—' : file.sizeLabel)),
-            _DetailRow(label: '创建时间', value: file.updatedLabel.isEmpty ? '—' : file.updatedLabel),
+                label: '分类', value: file.isDir ? '—' : file.category.label),
+            _DetailRow(
+                label: '大小',
+                value: file.isDir
+                    ? '—'
+                    : (file.sizeLabel.isEmpty ? '—' : file.sizeLabel)),
+            _DetailRow(
+                label: '创建时间',
+                value: file.updatedLabel.isEmpty ? '—' : file.updatedLabel),
             _DetailRow(label: '节点 ID', value: file.id),
             _DetailRow(
-                label: '所在目录',
-                value: file.pid == 0 ? '根目录' : '#${file.pid}'),
+                label: '所在目录', value: file.pid == 0 ? '根目录' : '#${file.pid}'),
           ],
         ),
         actions: <Widget>[
@@ -532,67 +563,72 @@ class _FilesScreenState extends State<FilesScreen> {
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: <Widget>[
-            Padding(
-              padding: const EdgeInsets.fromLTRB(16, 16, 16, 6),
-              child: Align(
-                alignment: Alignment.centerLeft,
-                child: Text(
-                  file.name,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(
-                      fontSize: 14,
-                      fontWeight: FontWeight.w600,
-                      color: QyColors.ink),
+              Padding(
+                padding: const EdgeInsets.fromLTRB(16, 16, 16, 6),
+                child: Align(
+                  alignment: Alignment.centerLeft,
+                  child: Text(
+                    file.name,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(
+                        fontSize: 14,
+                        fontWeight: FontWeight.w600,
+                        color: QyColors.ink),
+                  ),
                 ),
               ),
-            ),
-            ListTile(
-              dense: true,
-              leading: Icon(file.isDir ? Icons.folder_open : Icons.visibility_outlined,
-                  size: 20, color: QyColors.primary),
-              title: Text(file.isDir ? '打开文件夹' : '打开预览',
-                  style: const TextStyle(fontSize: 13.5)),
-              onTap: () => Navigator.of(ctx).pop('open'),
-            ),
-            if (!file.isDir)
               ListTile(
                 dense: true,
-                leading: const Icon(Icons.share, size: 20, color: QyColors.primary),
-                title: const Text('分享', style: TextStyle(fontSize: 13.5)),
-                onTap: () => Navigator.of(ctx).pop('share'),
+                leading: Icon(
+                    file.isDir ? Icons.folder_open : Icons.visibility_outlined,
+                    size: 20,
+                    color: QyColors.primary),
+                title: Text(file.isDir ? '打开文件夹' : '打开预览',
+                    style: const TextStyle(fontSize: 13.5)),
+                onTap: () => Navigator.of(ctx).pop('open'),
               ),
-            if (AdminGate.instance.isAdmin) ...<Widget>[
+              if (!file.isDir)
+                ListTile(
+                  dense: true,
+                  leading: const Icon(Icons.share,
+                      size: 20, color: QyColors.primary),
+                  title: const Text('分享', style: TextStyle(fontSize: 13.5)),
+                  onTap: () => Navigator.of(ctx).pop('share'),
+                ),
+              if (AdminGate.instance.isAdmin) ...<Widget>[
+                ListTile(
+                  dense: true,
+                  leading: const Icon(Icons.drive_file_rename_outline,
+                      size: 20, color: QyColors.primary),
+                  title: const Text('重命名', style: TextStyle(fontSize: 13.5)),
+                  onTap: () => Navigator.of(ctx).pop('rename'),
+                ),
+                ListTile(
+                  dense: true,
+                  leading: const Icon(Icons.drive_file_move_outline,
+                      size: 20, color: QyColors.primary),
+                  title: const Text('移动到…', style: TextStyle(fontSize: 13.5)),
+                  onTap: () => Navigator.of(ctx).pop('move'),
+                ),
+                ListTile(
+                  dense: true,
+                  leading: const Icon(Icons.delete_outline,
+                      size: 20, color: QyColors.coral),
+                  title: const Text('移入回收站',
+                      style: TextStyle(fontSize: 13.5, color: QyColors.coral)),
+                  onTap: () => Navigator.of(ctx).pop('delete'),
+                ),
+              ],
               ListTile(
                 dense: true,
-                leading: const Icon(Icons.drive_file_rename_outline,
+                leading: const Icon(Icons.info_outline,
                     size: 20, color: QyColors.primary),
-                title: const Text('重命名', style: TextStyle(fontSize: 13.5)),
-                onTap: () => Navigator.of(ctx).pop('rename'),
+                title: const Text('查看详情', style: TextStyle(fontSize: 13.5)),
+                onTap: () => Navigator.of(ctx).pop('details'),
               ),
-              ListTile(
-                dense: true,
-                leading: const Icon(Icons.drive_file_move_outline,
-                    size: 20, color: QyColors.primary),
-                title: const Text('移动到…', style: TextStyle(fontSize: 13.5)),
-                onTap: () => Navigator.of(ctx).pop('move'),
-              ),
-              ListTile(
-                dense: true,
-                leading: const Icon(Icons.delete_outline, size: 20, color: QyColors.coral),
-                title: const Text('移入回收站',
-                    style: TextStyle(fontSize: 13.5, color: QyColors.coral)),
-                onTap: () => Navigator.of(ctx).pop('delete'),
-              ),
+              const SizedBox(height: 8),
             ],
-            ListTile(
-              dense: true,
-              leading: const Icon(Icons.info_outline, size: 20, color: QyColors.primary),
-              title: const Text('查看详情', style: TextStyle(fontSize: 13.5)),
-              onTap: () => Navigator.of(ctx).pop('details'),
-            ),
-            const SizedBox(height: 8),
-          ],
           ),
         ),
       ),
@@ -642,37 +678,6 @@ class _FilesScreenState extends State<FilesScreen> {
   // ---------------------------------------------------------------------------
   // FAB：上传 / 新建文件夹
   // ---------------------------------------------------------------------------
-
-  Future<void> _showActions() async {
-    await showModalBottomSheet<void>(
-      context: context,
-      builder: (BuildContext ctx) => SafeArea(
-        child: SingleChildScrollView(
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: <Widget>[
-            ListTile(
-              leading: const Icon(Icons.cloud_upload),
-              title: const Text('上传文件'),
-              onTap: () {
-                Navigator.of(ctx).pop();
-                _upload();
-              },
-            ),
-            ListTile(
-              leading: const Icon(Icons.create_new_folder),
-              title: const Text('新建文件夹'),
-              onTap: () {
-                Navigator.of(ctx).pop();
-                _createFolder();
-              },
-            ),
-          ],
-          ),
-        ),
-      ),
-    );
-  }
 
   Future<void> _upload() async {
     try {
@@ -726,7 +731,9 @@ class _FilesScreenState extends State<FilesScreen> {
       showQyToast(context, '文件夹已创建', success: true);
       await _load();
     } on ApiException catch (error) {
-      if (mounted) showQyToast(context, '创建失败：${error.message}', success: false);
+      if (mounted) {
+        showQyToast(context, '创建失败：${error.message}', success: false);
+      }
     } catch (error, stack) {
       ErrorReporter.report(error, stack, context: 'files_screen#mkdir');
       if (mounted) showQyToast(context, '创建失败，请稍后重试', success: false);
@@ -739,146 +746,231 @@ class _FilesScreenState extends State<FilesScreen> {
 
   @override
   Widget build(BuildContext context) {
-    // 标题 / 面包屑 / 右上按钮 + 筛选胶囊 + 文件夹区固定不滚动，
-    // 下方「文件」列表单独滚动；FAB（或批量操作栏）浮在底部。
-    return ColoredBox(
-      color: QyColors.canvas,
-      child: Stack(
-        children: <Widget>[
-          Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: <Widget>[
-              ProtoNav(
-                title: _selectionMode ? '已选 ${_selected.length} 项' : '全部文件',
-                subtitle: _folderName,
-                subIcon: _pid == 0 ? Icons.home : Icons.folder,
-                actions: _selectionMode
-                    ? <Widget>[
-                        ProtoIconButton(
-                          icon: Icons.close,
-                          onTap: _exitSelection,
+    void selectItem(CloudFile file) {
+      if (_selectionMode) {
+        _toggleSelected(file.id);
+      } else {
+        setState(() {
+          _selectionMode = true;
+          _selected
+            ..clear()
+            ..add(file.id);
+        });
+      }
+    }
+
+    return Material(
+      color: Colors.white,
+      child: SafeArea(
+        bottom: false,
+        child: Stack(
+          children: <Widget>[
+            Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: <Widget>[
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(20, 14, 8, 6),
+                  child: Row(
+                    children: <Widget>[
+                      Expanded(
+                        child: Text(
+                          _selectionMode ? '已选 ${_selected.length} 项' : '文件',
+                          style: const TextStyle(
+                            fontSize: 27,
+                            fontWeight: FontWeight.w700,
+                            color: Color(0xFF1A1A1A),
+                          ),
                         ),
-                        ProtoIconButton(
-                          icon: Icons.select_all,
-                          onTap: _toggleSelectAll,
+                      ),
+                      if (_selectionMode) ...<Widget>[
+                        IconButton(
+                          tooltip: '全选 / 取消全选',
+                          onPressed: _toggleSelectAll,
+                          icon: const Icon(Icons.select_all_rounded,
+                              size: 26, color: Color(0xFF1A1A1A)),
                         ),
-                      ]
-                    : <Widget>[
-                        ProtoIconButton(
-                          icon: Icons.search,
-                          onTap: () => context.push(QyRoutes.search),
+                        IconButton(
+                          tooltip: '退出多选',
+                          onPressed: _exitSelection,
+                          icon: const Icon(Icons.close_rounded,
+                              size: 26, color: Color(0xFF1A1A1A)),
                         ),
-                        ProtoIconButton(
-                          icon: Icons.sort,
-                          onTap: () {
-                            _showSortSheet();
-                          },
+                      ] else ...<Widget>[
+                        IconButton(
+                          tooltip: '搜索文件',
+                          onPressed: () => context.push(QyRoutes.search),
+                          icon: const Icon(Icons.search_rounded,
+                              size: 27, color: Color(0xFF1A1A1A)),
                         ),
-                        ProtoIconButton(
-                          icon: Icons.more_horiz,
-                          onTap: () {
-                            _showMoreSheet();
-                          },
+                        IconButton(
+                          tooltip: '更多操作',
+                          onPressed: _showMoreSheet,
+                          icon: const Icon(Icons.more_horiz_rounded,
+                              size: 28, color: Color(0xFF1A1A1A)),
                         ),
                       ],
-              ),
-              ProtoChipRow(
-                labels: _chips,
-                activeIndex: _chip,
-                onChanged: (int i) {
-                  setState(() => _chip = i);
-                  _load();
-                },
-              ),
-              _FolderGrid(
-                folders: _folders,
-                selectionMode: _selectionMode,
-                selected: _selected,
-                onTap: _openItem,
-                onMore: (CloudFile folder) {
-                  _showItemActions(folder);
-                },
-              ),
-              Expanded(
-                child: ListView(
-                  physics: qyProtoScrollPhysics,
-                  padding: const EdgeInsets.only(bottom: 100),
-                  children: <Widget>[
-                    ProtoSectionHead(
-                      title: '文件',
-                      more: _sort.label,
-                      moreIcon: Icons.expand_more,
-                      padding: const EdgeInsets.fromLTRB(18, 18, 18, 10),
-                      onMore: () {
-                        _showSortSheet();
-                      },
+                    ],
+                  ),
+                ),
+                if (_pid != 0)
+                  Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 12),
+                    child: Row(
+                      children: <Widget>[
+                        IconButton(
+                          tooltip: '返回上一级',
+                          onPressed: _goUp,
+                          icon: const Icon(Icons.chevron_left_rounded,
+                              color: Color(0xFF1A1A1A)),
+                        ),
+                        Expanded(
+                          child: Text(
+                            _folderName,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: const TextStyle(
+                                fontSize: 14, color: QyColors.muted),
+                          ),
+                        ),
+                        IconButton(
+                          tooltip: '回到根目录',
+                          onPressed: _backToRoot,
+                          icon: const Icon(Icons.home_outlined,
+                              size: 21, color: Color(0xFF1A1A1A)),
+                        ),
+                      ],
                     ),
-                    if (_loading)
-                      const Padding(
-                        padding: EdgeInsets.all(48),
-                        child: Center(child: CircularProgressIndicator()),
-                      )
-                    else if (_error != null)
-                      QyEmptyState(
-                        title: '加载失败',
-                        description: _error!,
-                        actionLabel: '重新加载',
-                        onAction: () {
-                          _load();
-                        },
-                      )
-                    else if (_files.isEmpty)
-                      const QyEmptyState(
-                        title: '这里空空如也',
-                        description: '当前分类下没有文件，试试上传或切换分类',
-                      )
-                    else ...<Widget>[
-                      _FileList(
-                        files: _files,
-                        selectionMode: _selectionMode,
-                        selected: _selected,
-                        onTap: _openItem,
-                        onMore: (CloudFile file) {
-                          _showItemActions(file);
-                        },
+                  ),
+                const _FilesSelectionHint(),
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(12, 2, 8, 0),
+                  child: Row(
+                    children: <Widget>[
+                      TextButton(
+                        onPressed: _showSortSheet,
+                        style: TextButton.styleFrom(
+                          foregroundColor: const Color(0xFF333333),
+                          padding: const EdgeInsets.symmetric(horizontal: 8),
+                        ),
+                        child: const Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: <Widget>[
+                            Text('综合排序', style: TextStyle(fontSize: 14)),
+                            SizedBox(width: 3),
+                            Icon(Icons.expand_more_rounded, size: 19),
+                          ],
+                        ),
                       ),
-                      ProtoFootNote(
-                        '已显示全部 ${_files.length} 个文件',
-                        padding: const EdgeInsets.only(top: 4, bottom: 4),
+                      const Spacer(),
+                      IconButton(
+                        tooltip: '筛选与排序',
+                        onPressed: _showSortSheet,
+                        icon: const Icon(Icons.tune_rounded,
+                            size: 23, color: Color(0xFF333333)),
+                      ),
+                      IconButton(
+                        tooltip: '分类',
+                        onPressed: _showSortSheet,
+                        icon: const Icon(Icons.grid_view_rounded,
+                            size: 23, color: Color(0xFF333333)),
                       ),
                     ],
-                  ],
+                  ),
+                ),
+                ProtoChipRow(
+                  labels: _chips,
+                  activeIndex: _chip,
+                  onChanged: (int i) {
+                    setState(() => _chip = i);
+                    _load();
+                  },
+                ),
+                Expanded(
+                  child: RefreshIndicator(
+                    onRefresh: _load,
+                    child: ListView(
+                      physics: qyProtoScrollPhysics,
+                      padding: const EdgeInsets.only(bottom: 24),
+                      children: <Widget>[
+                        _FolderGrid(
+                          folders: _folders,
+                          selectionMode: _selectionMode,
+                          selected: _selected,
+                          onTap: _openItem,
+                          onMore: (CloudFile folder) {
+                            _showItemActions(folder);
+                          },
+                          onSelect: selectItem,
+                        ),
+                        if (_loading)
+                          const Padding(
+                            padding: EdgeInsets.all(48),
+                            child: Center(child: CircularProgressIndicator()),
+                          )
+                        else if (_error != null)
+                          QyEmptyState(
+                            title: '加载失败',
+                            description: _error!,
+                            actionLabel: '重新加载',
+                            onAction: () {
+                              _load();
+                            },
+                          )
+                        else if (_files.isEmpty && _folders.isEmpty)
+                          const QyEmptyState(
+                            title: '这里空空如也',
+                            description: '当前分类下没有文件，试试上传或切换分类',
+                          )
+                        else if (_files.isNotEmpty) ...<Widget>[
+                          _FileList(
+                            files: _files,
+                            selectionMode: _selectionMode,
+                            selected: _selected,
+                            onTap: _openItem,
+                            onMore: (CloudFile file) {
+                              _showItemActions(file);
+                            },
+                            onSelect: selectItem,
+                          ),
+                          ProtoFootNote(
+                            '已显示全部 ${_files.length} 个文件',
+                            padding: const EdgeInsets.only(top: 12, bottom: 4),
+                          ),
+                        ],
+                      ],
+                    ),
+                  ),
+                ),
+                if (!_selectionMode)
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(0, 6, 0, 104),
+                    child: Center(
+                      child: _FilesStoragePill(
+                          onTap: () => context.push(QyRoutes.storage)),
+                    ),
+                  )
+                else
+                  const SizedBox(height: 104),
+              ],
+            ),
+            if (_selectionMode)
+              Positioned(
+                right: 18,
+                bottom: 104,
+                left: 18,
+                child: _SelectionBar(
+                  count: _selected.length,
+                  busy: _busy,
+                  onMove: () {
+                    _moveIds(_selectedIds());
+                  },
+                  onDelete: () {
+                    _deleteIds(_selectedIds());
+                  },
                 ),
               ),
-            ],
-          ),
-          if (_selectionMode)
-            Positioned(
-              right: 18,
-              bottom: 22,
-              left: 18,
-              child: _SelectionBar(
-                count: _selected.length,
-                busy: _busy,
-                onMove: () {
-                  _moveIds(_selectedIds());
-                },
-                onDelete: () {
-                  _deleteIds(_selectedIds());
-                },
-              ),
-            )
-          else
-            AdminOnly(
-              child: Positioned(
-                right: 18,
-                bottom: 22,
-                child: _Fab(onTap: () {
-                  _showActions();
-                }),
-              ),
-            ),
-        ],
+          ],
+        ),
       ),
     );
   }
@@ -922,8 +1014,7 @@ class _MovePickerDialog extends StatelessWidget {
                 enabled: currentPid != 0,
                 leading: const Icon(Icons.home_outlined,
                     size: 20, color: QyColors.primary),
-                title: const Text('我的云盘（根目录）',
-                    style: TextStyle(fontSize: 13)),
+                title: const Text('我的云盘（根目录）', style: TextStyle(fontSize: 13)),
                 subtitle: currentPid == 0
                     ? const Text('当前目录',
                         style: TextStyle(fontSize: 10.5, color: QyColors.hint))
@@ -933,8 +1024,8 @@ class _MovePickerDialog extends StatelessWidget {
               for (final FolderEntry folder in folders)
                 ListTile(
                   dense: true,
-                  enabled: !blocked.contains(folder.id) &&
-                      folder.id != currentPid,
+                  enabled:
+                      !blocked.contains(folder.id) && folder.id != currentPid,
                   leading: const Icon(Icons.folder_outlined,
                       size: 20, color: QyColors.primary),
                   title: Text(
@@ -945,7 +1036,8 @@ class _MovePickerDialog extends StatelessWidget {
                   ),
                   subtitle: blocked.contains(folder.id)
                       ? const Text('不可移入自身子目录',
-                          style: TextStyle(fontSize: 10.5, color: QyColors.coral))
+                          style:
+                              TextStyle(fontSize: 10.5, color: QyColors.coral))
                       : (folder.id == currentPid
                           ? const Text('当前目录',
                               style: TextStyle(
@@ -1016,7 +1108,8 @@ class _SelectionBar extends StatelessWidget {
         color: QyColors.surface,
         borderRadius: BorderRadius.all(Radius.circular(16)),
         boxShadow: <BoxShadow>[
-          BoxShadow(color: Color(0x1A1F4899), blurRadius: 16, offset: Offset(0, 4)),
+          BoxShadow(
+              color: Color(0x1A1F4899), blurRadius: 16, offset: Offset(0, 4)),
         ],
       ),
       child: Row(
@@ -1038,7 +1131,8 @@ class _SelectionBar extends StatelessWidget {
           const SizedBox(width: 4),
           TextButton.icon(
             onPressed: (busy || count == 0) ? null : onDelete,
-            icon: const Icon(Icons.delete_outline, size: 17, color: QyColors.coral),
+            icon: const Icon(Icons.delete_outline,
+                size: 17, color: QyColors.coral),
             label: const Text('删除',
                 style: TextStyle(fontSize: 12.5, color: QyColors.coral)),
           ),
@@ -1048,10 +1142,6 @@ class _SelectionBar extends StatelessWidget {
   }
 }
 
-// ---------------------------------------------------------------------------
-// 文件夹 / 文件列表（保持原型视觉，接入真实交互）
-// ---------------------------------------------------------------------------
-
 class _FolderGrid extends StatelessWidget {
   const _FolderGrid({
     required this.folders,
@@ -1059,6 +1149,7 @@ class _FolderGrid extends StatelessWidget {
     required this.selected,
     required this.onTap,
     required this.onMore,
+    this.onSelect,
   });
 
   final List<CloudFile> folders;
@@ -1066,125 +1157,30 @@ class _FolderGrid extends StatelessWidget {
   final Set<String> selected;
   final ValueChanged<CloudFile> onTap;
   final ValueChanged<CloudFile> onMore;
-
-  static const List<Color> _colors = <Color>[
-    Color(0xFF4C8DFF),
-    QyColors.mint,
-    QyColors.amber,
-    Color(0xFFA78BFF),
-  ];
+  final ValueChanged<CloudFile>? onSelect;
 
   @override
   Widget build(BuildContext context) {
     if (folders.isEmpty) return const SizedBox.shrink();
-    final List<Widget> rows = <Widget>[];
-    for (int i = 0; i < folders.length; i += 2) {
-      final CloudFile first = folders[i];
-      final CloudFile? second = i + 1 < folders.length ? folders[i + 1] : null;
-      rows.add(
-        Row(
-          children: <Widget>[
-            _FolderCard(
-              icon: Icons.folder,
-              color: _colors[i % _colors.length],
-              name: first.name,
-              meta: first.updatedLabel,
-              selected: selectionMode && selected.contains(first.id),
-              selectionMode: selectionMode,
-              onTap: () => onTap(first),
-              onMore: () => onMore(first),
-            ),
-            if (second != null) ...<Widget>[
-              const SizedBox(width: 10),
-              _FolderCard(
-                icon: Icons.folder,
-                color: _colors[(i + 1) % _colors.length],
-                name: second.name,
-                meta: second.updatedLabel,
-                selected: selectionMode && selected.contains(second.id),
-                selectionMode: selectionMode,
-                onTap: () => onTap(second),
-                onMore: () => onMore(second),
-              ),
-            ],
-          ],
-        ),
-      );
-      rows.add(const SizedBox(height: 10));
-    }
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(16, 0, 16, 6),
-      child: Column(children: rows),
-    );
-  }
-}
-
-class _FolderCard extends StatelessWidget {
-  const _FolderCard({
-    required this.icon,
-    required this.color,
-    required this.name,
-    required this.meta,
-    required this.selected,
-    required this.selectionMode,
-    required this.onTap,
-    required this.onMore,
-  });
-
-  final IconData icon;
-  final Color color;
-  final String name;
-  final String meta;
-  final bool selected;
-  final bool selectionMode;
-  final VoidCallback onTap;
-  final VoidCallback onMore;
-
-  @override
-  Widget build(BuildContext context) {
-    return Expanded(
-      child: QyTapScale(
-        onTap: onTap,
-        child: Container(
-          padding: const EdgeInsets.all(13),
-          decoration: BoxDecoration(
-            color: QyColors.surface,
-            borderRadius: const BorderRadius.all(Radius.circular(16)),
-            border: Border.all(
-              color: selected ? QyColors.primary : const Color(0xFFF3F6FC),
-              width: selected ? 1.5 : 1,
+    return Column(
+      children: <Widget>[
+        for (final CloudFile folder in folders)
+          _FilesEntryRow(
+            name: folder.name,
+            meta: folder.updatedLabel,
+            selected: selectionMode && selected.contains(folder.id),
+            selectionMode: selectionMode,
+            onTap: () => onTap(folder),
+            onMore: () => onMore(folder),
+            onSelect: onSelect == null ? null : () => onSelect!(folder),
+            leading: const SizedBox(
+              width: 52,
+              height: 52,
+              child: Icon(Icons.folder_rounded,
+                  size: 52, color: Color(0xFF4AA3FF)),
             ),
           ),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: <Widget>[
-              Row(
-                children: <Widget>[
-                  Icon(icon, size: 28, color: color),
-                  const Spacer(),
-                  if (selectionMode)
-                    Icon(
-                      selected ? Icons.check_circle : Icons.radio_button_unchecked,
-                      size: 18,
-                      color: selected ? QyColors.primary : QyColors.hint,
-                    )
-                  else
-                    QyTapScale(
-                      onTap: onMore,
-                      child: const Icon(Icons.more_horiz,
-                          size: 17, color: QyColors.hint),
-                    ),
-                ],
-              ),
-              const SizedBox(height: 12),
-              Text(name, style: ProtoText.name13w600,
-                  maxLines: 1, overflow: TextOverflow.ellipsis),
-              const SizedBox(height: 3),
-              Text(meta, style: ProtoText.label105),
-            ],
-          ),
-        ),
-      ),
+      ],
     );
   }
 }
@@ -1196,6 +1192,7 @@ class _FileList extends StatelessWidget {
     required this.selected,
     required this.onTap,
     required this.onMore,
+    this.onSelect,
   });
 
   final List<CloudFile> files;
@@ -1203,28 +1200,22 @@ class _FileList extends StatelessWidget {
   final Set<String> selected;
   final ValueChanged<CloudFile> onTap;
   final ValueChanged<CloudFile> onMore;
+  final ValueChanged<CloudFile>? onSelect;
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      margin: const EdgeInsets.symmetric(horizontal: 16),
-      decoration: const BoxDecoration(
-        color: QyColors.surface,
-        borderRadius: BorderRadius.all(Radius.circular(16)),
-      ),
-      clipBehavior: Clip.antiAlias,
-      child: Column(
-        children: <Widget>[
-          for (final file in files)
-            _FileRow(
-              file: file,
-              selected: selectionMode && selected.contains(file.id),
-              selectionMode: selectionMode,
-              onTap: () => onTap(file),
-              onMore: () => onMore(file),
-            ),
-        ],
-      ),
+    return Column(
+      children: <Widget>[
+        for (final CloudFile file in files)
+          _FileRow(
+            file: file,
+            selected: selectionMode && selected.contains(file.id),
+            selectionMode: selectionMode,
+            onTap: () => onTap(file),
+            onMore: () => onMore(file),
+            onSelect: onSelect == null ? null : () => onSelect!(file),
+          ),
+      ],
     );
   }
 }
@@ -1236,6 +1227,7 @@ class _FileRow extends StatelessWidget {
     required this.selectionMode,
     required this.onTap,
     required this.onMore,
+    this.onSelect,
   });
 
   final CloudFile file;
@@ -1243,20 +1235,21 @@ class _FileRow extends StatelessWidget {
   final bool selectionMode;
   final VoidCallback onTap;
   final VoidCallback onMore;
+  final VoidCallback? onSelect;
 
   static const Map<FileCategory, IconData> _icons = <FileCategory, IconData>{
-    FileCategory.image: Icons.image,
-    FileCategory.doc: Icons.table_chart,
-    FileCategory.video: Icons.movie,
-    FileCategory.music: Icons.audio_file,
-    FileCategory.zip: Icons.folder_zip,
-    FileCategory.other: Icons.insert_drive_file,
-    FileCategory.all: Icons.insert_drive_file,
+    FileCategory.image: Icons.image_rounded,
+    FileCategory.doc: Icons.description_rounded,
+    FileCategory.video: Icons.movie_rounded,
+    FileCategory.music: Icons.audio_file_rounded,
+    FileCategory.zip: Icons.folder_zip_rounded,
+    FileCategory.other: Icons.insert_drive_file_rounded,
+    FileCategory.all: Icons.insert_drive_file_rounded,
   };
 
   static const Map<FileCategory, Color> _tints = <FileCategory, Color>{
     FileCategory.image: QyColors.primary,
-    FileCategory.doc: QyColors.mintDeep,
+    FileCategory.doc: Color(0xFF35A7E8),
     FileCategory.video: QyColors.amberDeep,
     FileCategory.music: QyColors.violetDeep,
     FileCategory.zip: QyColors.pinkDeep,
@@ -1264,93 +1257,206 @@ class _FileRow extends StatelessWidget {
     FileCategory.all: QyColors.sub,
   };
 
-  static const Map<FileCategory, Color> _backgrounds = <FileCategory, Color>{
-    FileCategory.image: QyColors.primaryLight,
-    FileCategory.doc: QyColors.mintSoft,
-    FileCategory.video: QyColors.amberSoft,
-    FileCategory.music: QyColors.violetSoft,
-    FileCategory.zip: QyColors.pinkSoft,
-    FileCategory.other: QyColors.track,
-    FileCategory.all: QyColors.track,
-  };
+  @override
+  Widget build(BuildContext context) {
+    final Color tint = _tints[file.category] ?? QyColors.sub;
+    final String meta = <String>[
+      if (file.updatedLabel.isNotEmpty) file.updatedLabel,
+      if (file.sizeLabel.isNotEmpty) file.sizeLabel,
+    ].join('  ');
+    return _FilesEntryRow(
+      name: file.name,
+      meta: meta,
+      selected: selected,
+      selectionMode: selectionMode,
+      onTap: onTap,
+      onMore: onMore,
+      onSelect: onSelect,
+      leading: Container(
+        width: 52,
+        height: 52,
+        decoration: BoxDecoration(
+          color: tint.withAlpha(28),
+          borderRadius: const BorderRadius.all(Radius.circular(12)),
+        ),
+        child: Icon(_icons[file.category] ?? Icons.insert_drive_file_rounded,
+            size: 34, color: tint),
+      ),
+    );
+  }
+}
+
+class _FilesEntryRow extends StatelessWidget {
+  const _FilesEntryRow({
+    required this.leading,
+    required this.name,
+    required this.meta,
+    required this.selected,
+    required this.selectionMode,
+    required this.onTap,
+    required this.onMore,
+    this.onSelect,
+  });
+
+  final Widget leading;
+  final String name;
+  final String meta;
+  final bool selected;
+  final bool selectionMode;
+  final VoidCallback onTap;
+  final VoidCallback onMore;
+  final VoidCallback? onSelect;
 
   @override
   Widget build(BuildContext context) {
-    final sub = <String>[
-      if (file.sizeLabel.isNotEmpty) file.sizeLabel,
-      if (file.updatedLabel.isNotEmpty) file.updatedLabel,
-    ].join(' · ');
-    return QyTapScale(
-      onTap: onTap,
-      child: Container(
-        decoration: BoxDecoration(
-          border: const Border(top: BorderSide(color: QyColors.divider)),
-          color: selected ? QyColors.primaryLight : null,
-        ),
-        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
-        child: Row(
-          children: <Widget>[
-            ProtoTypeIcon(
-              icon: _icons[file.category] ?? Icons.insert_drive_file,
-              color: _tints[file.category] ?? QyColors.sub,
-              background: _backgrounds[file.category] ?? QyColors.track,
-            ),
-            const SizedBox(width: 11),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: <Widget>[
-                  Text(file.name, maxLines: 1, overflow: TextOverflow.ellipsis,
-                      style: ProtoText.name135),
-                  if (sub.isNotEmpty) ...<Widget>[
-                    const SizedBox(height: 3),
-                    Text(sub, style: ProtoText.label105),
+    return Material(
+      color: selected ? const Color(0xFFF2F7FF) : Colors.white,
+      child: InkWell(
+        onTap: onTap,
+        onLongPress: onSelect ?? onMore,
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(20, 13, 8, 13),
+          child: Row(
+            children: <Widget>[
+              leading,
+              const SizedBox(width: 14),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: <Widget>[
+                    Text(
+                      name,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(
+                          fontSize: 16, color: Color(0xFF1A1A1A)),
+                    ),
+                    if (meta.isNotEmpty) ...<Widget>[
+                      const SizedBox(height: 6),
+                      Text(
+                        meta,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(
+                            fontSize: 12, color: Color(0xFF9AA5B4)),
+                      ),
+                    ],
                   ],
-                ],
+                ),
               ),
-            ),
-            if (selectionMode)
-              Icon(
-                selected ? Icons.check_circle : Icons.radio_button_unchecked,
-                size: 20,
-                color: selected ? QyColors.primary : QyColors.hint,
-              )
-            else
-              QyTapScale(
-                onTap: onMore,
-                child: const Icon(Icons.more_vert, size: 20, color: QyColors.hint),
+              if (!selectionMode)
+                IconButton(
+                  tooltip: '更多操作',
+                  onPressed: onMore,
+                  constraints:
+                      const BoxConstraints(minWidth: 34, minHeight: 48),
+                  padding: EdgeInsets.zero,
+                  icon: const Icon(Icons.more_horiz_rounded,
+                      size: 20, color: Color(0xFFC3CBD9)),
+                ),
+              IconButton(
+                tooltip: selected ? '取消选择' : '选择',
+                onPressed: onSelect ?? onTap,
+                constraints: const BoxConstraints(minWidth: 46, minHeight: 48),
+                icon: Icon(
+                  selected
+                      ? Icons.check_circle_rounded
+                      : Icons.radio_button_unchecked_rounded,
+                  size: 23,
+                  color: selected ? QyColors.primary : const Color(0xFFCCD0D7),
+                ),
               ),
-          ],
+            ],
+          ),
         ),
       ),
     );
   }
 }
 
-class _Fab extends StatelessWidget {
-  const _Fab({required this.onTap});
+class _FilesSelectionHint extends StatefulWidget {
+  const _FilesSelectionHint();
+
+  @override
+  State<_FilesSelectionHint> createState() => _FilesSelectionHintState();
+}
+
+class _FilesSelectionHintState extends State<_FilesSelectionHint> {
+  bool _visible = true;
+
+  @override
+  Widget build(BuildContext context) {
+    if (!_visible) return const SizedBox.shrink();
+    return Container(
+      margin: const EdgeInsets.fromLTRB(20, 8, 20, 8),
+      padding: const EdgeInsets.only(left: 14, right: 2),
+      decoration: BoxDecoration(
+        color: const Color(0xFFF5F6F8),
+        borderRadius: BorderRadius.circular(12),
+      ),
+      child: Row(
+        children: <Widget>[
+          const Expanded(
+            child: Padding(
+              padding: EdgeInsets.symmetric(vertical: 12),
+              child: Text(
+                '此网盘为您的私人网盘，长按文件可多选，批量移动或删除',
+                style: TextStyle(
+                    fontSize: 12.5, color: Color(0xFF667085), height: 1.45),
+              ),
+            ),
+          ),
+          IconButton(
+            tooltip: '关闭提示',
+            onPressed: () => setState(() => _visible = false),
+            icon: const Icon(Icons.close_rounded,
+                size: 17, color: Color(0xFF9AA5B4)),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _FilesStoragePill extends StatelessWidget {
+  const _FilesStoragePill({required this.onTap});
 
   final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
-    return QyTapScale(
-      onTap: onTap,
-      child: Container(
-        width: 54,
-        height: 54,
-        decoration: const BoxDecoration(
-          shape: BoxShape.circle,
-          gradient: LinearGradient(
-            begin: Alignment(-0.77, -0.64),
-            end: Alignment(0.77, 0.64),
-            colors: <Color>[Color(0xFF3C7CFF), QyColors.primary],
+    return Material(
+      color: const Color(0xFFF5F6F8),
+      borderRadius: BorderRadius.circular(24),
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(24),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 11),
+          child: FutureBuilder<StorageSummary>(
+            future: CloudRepository().storageSummary(),
+            builder: (BuildContext context, snapshot) {
+              final summary = snapshot.data;
+              final String label = summary == null
+                  ? '剩余空间'
+                  : '剩余 ${(summary.totalGb - summary.usedGb).clamp(0, double.infinity).toStringAsFixed(1)} GB';
+              return Row(
+                mainAxisSize: MainAxisSize.min,
+                children: <Widget>[
+                  const Icon(Icons.cloud_outlined,
+                      size: 17, color: Color(0xFF9AA5B4)),
+                  const SizedBox(width: 7),
+                  Text(label,
+                      style: const TextStyle(
+                          fontSize: 13, color: Color(0xFF667085))),
+                  const SizedBox(width: 10),
+                  const Text('扩容',
+                      style: TextStyle(fontSize: 13, color: QyColors.primary)),
+                ],
+              );
+            },
           ),
-          boxShadow: <BoxShadow>[
-            BoxShadow(color: Color(0x992F6BFF), blurRadius: 24, offset: Offset(0, 12), spreadRadius: -6),
-          ],
         ),
-        child: const Icon(Icons.add, size: 26, color: QyColors.onDark),
       ),
     );
   }

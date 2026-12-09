@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:qingyun_ui_kit/qingyun_ui_kit.dart';
 import '../../core/models/cloud_models.dart';
-import '../../core/models/transfer_store.dart';
 import '../../core/network/cloud_repository.dart';
 import '../../core/router/app_router.dart';
 import '../../core/utils/error_reporter.dart';
@@ -119,148 +118,135 @@ class _ProfileScreenState extends State<ProfileScreen> {
 
   @override
   Widget build(BuildContext context) {
-    // 红框区域（渐变个人头图 + VIP 会员横幅）固定不滚动，下方三组设置卡片
-    // 与页脚单独滚动。等价原型 .me-hero / .vip-banner 的 flex-shrink:0 +
-    // .scroll flex:1；固定区末尾保留 14 间距，滚动内容不会贴死横幅。
-    return ColoredBox(
-      color: QyColors.canvas,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: <Widget>[
-          _MeHero(status: _status, onSettings: _openSecurity),
-          _VipBanner(status: _status, onTap: _showAccountDetail),
-          const SizedBox(height: 14),
-          Expanded(
-            child: ListView(
-              physics: qyProtoScrollPhysics,
-              padding: const EdgeInsets.only(bottom: 100),
-              children: <Widget>[
-                _MeBlock(
-                  children: <Widget>[
-                    _MeCell(
-                      icon: Icons.pie_chart,
-                      iconColor: QyColors.primary,
-                      background: QyColors.primaryLight,
-                      label: '存储空间',
-                      value: FutureBuilder<StorageSummary>(
-                        future: _summaryFuture,
-                        builder: (_, snapshot) {
-                          final summary = snapshot.data;
-                          if (summary == null) return const Text('—', style: _cellValueStyle);
-                          return Text(
-                            '${summary.usedGb.toStringAsFixed(1)} / ${summary.totalGb.toStringAsFixed(0)} GB',
-                            style: _cellValueStyle,
-                          );
-                        },
-                      ),
-                      onTap: () => context.push(QyRoutes.storage),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 14),
-                _MeBlock(
-                  children: <Widget>[
-                    _MeCell(
-                      icon: Icons.share,
-                      iconColor: QyColors.primary,
-                      background: QyColors.primaryLight,
-                      label: '我的分享',
-                      value: _countText(_shareCountFuture, suffix: ' 个链接'),
-                      onTap: () => context.push('/my-shares'),
-                    ),
-                    _MeCell(
-                      icon: Icons.delete_outline,
-                      iconColor: QyColors.pinkDeep,
-                      background: QyColors.pinkSoft,
-                      label: '回收站',
-                      value: _countText(_trashCountFuture, suffix: ''),
-                      onTap: () => context.push(QyRoutes.trash),
-                    ),
-                    _MeCell(
-                      icon: Icons.cloud_download,
-                      iconColor: QyColors.mintDeep,
-                      background: QyColors.mintSoft,
-                      label: '传输任务',
-                      value: AnimatedBuilder(
-                        animation: LocalTransferStore.instance,
-                        builder: (_, __) {
-                          final count = LocalTransferStore.instance.tasks.length;
-                          return Text('$count 个任务', style: _cellValueStyle);
-                        },
-                      ),
-                      onTap: () => context.go(QyRoutes.transfers),
-                    ),
-                    _MeCell(
-                      icon: Icons.devices,
-                      iconColor: QyColors.amberDeep,
-                      background: QyColors.amberSoft,
-                      label: '设备管理',
-                      value: Text(
-                        _status == null
-                            ? '—'
-                            : '${_status!.tokenCount} 个凭证',
-                        style: _cellValueStyle,
-                      ),
-                      onTap: _openDevices,
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 14),
-                _MeBlock(
-                  children: <Widget>[
-                    if (_status?.isAdmin ?? false)
-                      _MeCell(
-                        icon: Icons.admin_panel_settings,
-                        iconColor: QyColors.violetDeep,
-                        background: QyColors.violetSoft,
-                        label: '会员管理',
-                        value: const Text('仅管理员', style: _cellValueStyle),
-                        onTap: _openAdminVip,
-                      ),
-                    _MeCell(
-                      icon: Icons.verified_user,
-                      iconColor: QyColors.violetDeep,
-                      background: QyColors.violetSoft,
-                      label: '安全中心',
-                      value: const Text(
-                        '两步验证 · 登录设备',
-                        style: _cellValueStyle,
-                      ),
-                      onTap: _openSecurity,
-                    ),
-                    _MeCell(
-                      icon: Icons.help_outline,
-                      iconColor: QyColors.sub,
-                      background: QyColors.canvas,
-                      label: '帮助与反馈',
-                      value: const Text('常见问题 · 提交反馈', style: _cellValueStyle),
-                      onTap: () => context.push(AppRouter.help),
-                    ),
-                    _MeCell(
-                      icon: Icons.settings,
-                      iconColor: QyColors.sub,
-                      background: QyColors.canvas,
-                      label: '设置',
-                      value: const Text('服务地址 · 本地数据', style: _cellValueStyle),
-                      onTap: () => context.push(AppRouter.settings),
-                    ),
-                    _MeCell(
-                      icon: Icons.logout,
-                      iconColor: QyColors.coral,
-                      background: QyColors.canvas,
-                      label: '退出登录',
-                      onTap: _logout,
-                    ),
-                  ],
-                ),
-                const ProtoFootNote(
-                  '轻云 v3.2.0 · 你的文件，随时在云上',
-                  padding: EdgeInsets.fromLTRB(0, 22, 0, 10),
-                ),
-              ],
+    return DecoratedBox(
+      decoration: const BoxDecoration(
+        gradient: LinearGradient(
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
+          stops: <double>[0, 0.36, 1],
+          colors: <Color>[
+            Color(0xFFE8F2FC),
+            Color(0xFFF4F8FC),
+            Color(0xFFF5F7FA)
+          ],
+        ),
+      ),
+      child: SafeArea(
+        bottom: false,
+        child: ListView(
+          physics: qyProtoScrollPhysics,
+          padding: const EdgeInsets.only(top: 18, bottom: 110),
+          children: <Widget>[
+            _MeHero(
+                status: _status,
+                onFeedback: () => context.push(AppRouter.help)),
+            _VipBanner(status: _status, onTap: _showAccountDetail),
+            const SizedBox(height: 14),
+            _MeStorageCard(
+              future: _summaryFuture,
+              onTap: () => context.push(QyRoutes.storage),
             ),
-          ),
-        ],
+            const SizedBox(height: 14),
+            _MeLocalCard(
+              onAlbum: () => context.push(QyRoutes.album),
+              onFiles: () => context.go(QyRoutes.files),
+              onTransfers: () => context.go(QyRoutes.transfers),
+            ),
+            const SizedBox(height: 14),
+            Container(
+              margin: const EdgeInsets.symmetric(horizontal: 16),
+              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 18),
+              decoration: const BoxDecoration(
+                color: Colors.white,
+                borderRadius: BorderRadius.all(Radius.circular(20)),
+              ),
+              child: Column(
+                children: <Widget>[
+                  Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: <Widget>[
+                      Expanded(
+                          child: _MeGridItem(
+                              icon: Icons.delete_outline_rounded,
+                              label: '回收站',
+                              value: _countText(_trashCountFuture, suffix: ''),
+                              onTap: () => context.push(QyRoutes.trash))),
+                      Expanded(
+                          child: _MeGridItem(
+                              icon: Icons.reply_rounded,
+                              label: '我的分享',
+                              value:
+                                  _countText(_shareCountFuture, suffix: ' 个'),
+                              onTap: () => context.push('/my-shares'))),
+                      Expanded(
+                          child: _MeGridItem(
+                              icon: Icons.swap_vert_rounded,
+                              label: '传输任务',
+                              onTap: () => context.go(QyRoutes.transfers))),
+                      Expanded(
+                          child: _MeGridItem(
+                              icon: Icons.devices_outlined,
+                              label: '登录设备',
+                              onTap: _openDevices)),
+                      Expanded(
+                          child: _MeGridItem(
+                              icon: Icons.folder_outlined,
+                              label: '全部文件',
+                              onTap: () => context.go(QyRoutes.files))),
+                    ],
+                  ),
+                  const SizedBox(height: 22),
+                  Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: <Widget>[
+                      Expanded(
+                          child: _MeGridItem(
+                              icon: Icons.photo_library_outlined,
+                              label: '相册',
+                              onTap: () => context.push(QyRoutes.album))),
+                      Expanded(
+                          child: _MeGridItem(
+                              icon: Icons.shield_outlined,
+                              label: '安全中心',
+                              onTap: _openSecurity)),
+                      Expanded(
+                          child: _MeGridItem(
+                              icon: Icons.help_outline_rounded,
+                              label: '帮助反馈',
+                              onTap: () => context.push(AppRouter.help))),
+                      Expanded(
+                          child: _MeGridItem(
+                              icon: Icons.settings_outlined,
+                              label: '设置',
+                              onTap: () => context.push(AppRouter.settings))),
+                      Expanded(
+                        child: _MeGridItem(
+                          icon: Icons.logout_rounded,
+                          label: '退出登录',
+                          color: QyColors.coral,
+                          onTap: _logout,
+                        ),
+                      ),
+                    ],
+                  ),
+                  if (_status?.isAdmin ?? false) ...<Widget>[
+                    const SizedBox(height: 18),
+                    TextButton.icon(
+                      onPressed: _openAdminVip,
+                      icon: const Icon(Icons.admin_panel_settings_outlined,
+                          size: 18),
+                      label: const Text('会员管理（仅管理员）'),
+                    ),
+                  ],
+                ],
+              ),
+            ),
+            const ProtoFootNote(
+              '轻云 · 你的文件，随时在云上',
+              padding: EdgeInsets.fromLTRB(0, 22, 0, 10),
+            ),
+          ],
+        ),
       ),
     );
   }
@@ -283,109 +269,82 @@ class _ProfileScreenState extends State<ProfileScreen> {
 }
 
 class _MeHero extends StatelessWidget {
-  const _MeHero({required this.status, required this.onSettings});
+  const _MeHero({required this.status, required this.onFeedback});
 
   final AccountStatus? status;
-
-  /// 头图右上齿轮：进入安全中心（账户安全设置）。
-  final VoidCallback onSettings;
-
-  /// 数据未到 / 加载失败时用 — 占位，绝不显示编造数值。
-  static String _count(int? value) => value == null ? '—' : '$value';
+  final VoidCallback onFeedback;
 
   @override
   Widget build(BuildContext context) {
     final s = status;
-    return Container(
-      padding: const EdgeInsets.fromLTRB(18, 58, 18, 22),
-      decoration: const BoxDecoration(
-        gradient: LinearGradient(
-          begin: Alignment(-0.342, -0.94),
-          end: Alignment(0.342, 0.94),
-          stops: <double>[0, 0.6, 1],
-          colors: <Color>[Color(0xFFE2EDFF), Color(0xFFEFF5FF), QyColors.canvas],
-        ),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(20, 10, 16, 18),
+      child: Row(
         children: <Widget>[
-          Row(
-            children: <Widget>[
-              Container(
-                width: 56,
-                height: 56,
-                decoration: BoxDecoration(
-                  shape: BoxShape.circle,
-                  border: Border.all(color: const Color(0xD9FFFFFF), width: 3),
-                  gradient: const LinearGradient(
-                    begin: Alignment(-0.77, -0.64),
-                    end: Alignment(0.77, 0.64),
-                    colors: <Color>[Color(0xFF4C8DFF), Color(0xFF7FD9CE)],
-                  ),
-                  boxShadow: const <BoxShadow>[
-                    BoxShadow(color: Color(0x802F6BFF), blurRadius: 18, offset: Offset(0, 8), spreadRadius: -6),
-                  ],
-                ),
-                child: Center(
-                  child: Text(
-                    s == null || s.username.isEmpty
-                        ? '轻'
-                        : String.fromCharCode(s.username.runes.first).toUpperCase(),
-                    style: const TextStyle(
-                        fontSize: 21, fontWeight: FontWeight.w600, color: QyColors.onDark),
-                  ),
-                ),
-              ),
-              const SizedBox(width: 13),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: <Widget>[
-                    Row(
-                      children: <Widget>[
-                        Flexible(
-                          child: Text(
-                            s?.displayName ?? '轻云用户',
-                            overflow: TextOverflow.ellipsis,
-                            style: const TextStyle(
-                                fontSize: 18,
-                                fontWeight: FontWeight.w700,
-                                color: QyColors.ink),
-                          ),
-                        ),
-                        const SizedBox(width: 7),
-                        _VipTag(label: s?.vipTagLabel ?? '未开通'),
-                      ],
-                    ),
-                    const SizedBox(height: 5),
-                    Text(
-                      s == null ? '轻云号：—' : '轻云号：${s.username}',
-                      overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(
-                          fontSize: 11, letterSpacing: 0.2, color: QyColors.heroLabel),
-                    ),
-                  ],
-                ),
-              ),
-              ProtoIconButton(
-                icon: Icons.settings,
-                onTap: onSettings,
-              ),
-            ],
+          Container(
+            width: 58,
+            height: 58,
+            decoration: const BoxDecoration(
+              shape: BoxShape.circle,
+              gradient: LinearGradient(
+                  colors: <Color>[Color(0xFF4C8DFF), Color(0xFF7FD9CE)]),
+            ),
+            alignment: Alignment.center,
+            child: Text(
+              s == null || s.username.isEmpty
+                  ? '轻'
+                  : String.fromCharCode(s.username.runes.first).toUpperCase(),
+              style: const TextStyle(
+                  fontSize: 23,
+                  fontWeight: FontWeight.w700,
+                  color: Colors.white),
+            ),
           ),
-          const SizedBox(height: 16),
-          Padding(
-            padding: const EdgeInsets.only(left: 2),
-            child: Row(
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: <Widget>[
-                _MeStat(value: _count(s?.fileCount), label: '文件'),
-                const SizedBox(width: 26),
-                _MeStat(value: _count(s?.shareCount), label: '分享'),
-                const SizedBox(width: 26),
-                // 原「3 设备」是写死的假数值；lanflare 无设备表，
-                // 改用真实存在的 API 令牌数，语义对应「登录凭证」。
-                _MeStat(value: _count(s?.tokenCount), label: '令牌'),
+                Row(
+                  children: <Widget>[
+                    Flexible(
+                      child: Text(
+                        s?.displayName ?? '轻云用户',
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(
+                            fontSize: 19,
+                            fontWeight: FontWeight.w700,
+                            color: Color(0xFF1A1A1A)),
+                      ),
+                    ),
+                    const SizedBox(width: 7),
+                    _VipTag(label: s?.vipTagLabel ?? '未开通'),
+                  ],
+                ),
+                const SizedBox(height: 5),
+                Text(
+                  s == null ? '轻云号：—' : '轻云号：${s.username}',
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style:
+                      const TextStyle(fontSize: 12, color: Color(0xFF8A96A7)),
+                ),
               ],
+            ),
+          ),
+          const SizedBox(width: 8),
+          OutlinedButton.icon(
+            onPressed: onFeedback,
+            icon: const Icon(Icons.edit_outlined, size: 15),
+            label: const Text('反馈', style: TextStyle(fontSize: 13)),
+            style: OutlinedButton.styleFrom(
+              foregroundColor: const Color(0xFF333333),
+              backgroundColor: Colors.white,
+              side: BorderSide.none,
+              shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(10)),
+              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 9),
             ),
           ),
         ],
@@ -402,43 +361,24 @@ class _VipTag extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2.5),
-      decoration: const BoxDecoration(
-        borderRadius: BorderRadius.all(Radius.circular(6)),
-        gradient: LinearGradient(
-          begin: Alignment(-0.5, -0.87),
-          end: Alignment(0.5, 0.87),
-          colors: <Color>[Color(0xFFFFD37A), Color(0xFFF5A623)],
-        ),
+      padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 3),
+      decoration: BoxDecoration(
+        color: const Color(0xFFE9E4F8),
+        borderRadius: BorderRadius.circular(6),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: <Widget>[
-          const Icon(Icons.workspace_premium, size: 10, color: Color(0xFF7A4A00)),
-          const SizedBox(width: 2),
+          const Icon(Icons.workspace_premium_outlined,
+              size: 12, color: Color(0xFF716489)),
+          const SizedBox(width: 3),
           Text(label,
               style: const TextStyle(
-                  fontSize: 9, fontWeight: FontWeight.w700, letterSpacing: 0.4, color: Color(0xFF7A4A00))),
+                  fontSize: 10,
+                  fontWeight: FontWeight.w600,
+                  color: Color(0xFF716489))),
         ],
       ),
-    );
-  }
-}
-
-class _MeStat extends StatelessWidget {
-  const _MeStat({required this.value, required this.label});
-
-  final String value;
-  final String label;
-
-  @override
-  Widget build(BuildContext context) {
-    return Row(
-      children: <Widget>[
-        Text(value, style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w700, color: QyColors.ink)),
-        const SizedBox(width: 4),
-        Text(label, style: const TextStyle(fontSize: 10.5, color: QyColors.heroLabel)),
-      ],
     );
   }
 }
@@ -452,151 +392,284 @@ class _VipBanner extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      margin: const EdgeInsets.fromLTRB(16, 14, 16, 0),
-      child: QyTapScale(
-        onTap: onTap,
-        child: ClipRRect(
-          borderRadius: const BorderRadius.all(Radius.circular(18)),
-          child: Container(
-            padding: const EdgeInsets.fromLTRB(16, 15, 16, 15),
-            decoration: const BoxDecoration(
-              gradient: LinearGradient(
-                begin: Alignment(-0.88, -0.47),
-                end: Alignment(0.88, 0.47),
-                stops: <double>[0, 0.55, 1],
-                colors: <Color>[Color(0xFF2B3244), Color(0xFF3C4761), QyColors.primary],
-              ),
-            ),
-            child: Stack(
+      margin: const EdgeInsets.symmetric(horizontal: 16),
+      padding: const EdgeInsets.fromLTRB(18, 18, 16, 18),
+      decoration: BoxDecoration(
+        color: const Color(0xFFE9EBEF),
+        borderRadius: BorderRadius.circular(20),
+      ),
+      child: Row(
+        children: <Widget>[
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: <Widget>[
-                Positioned(
-                  right: -24,
-                  top: -38,
-                  child: Container(
-                    width: 120,
-                    height: 120,
-                    decoration: const BoxDecoration(color: Color(0x12FFFFFF), shape: BoxShape.circle),
-                  ),
+                Text(
+                  status?.vipTitle ?? '轻云会员',
+                  style: const TextStyle(
+                      fontSize: 18,
+                      fontWeight: FontWeight.w700,
+                      color: Color(0xFF1A1A1A)),
                 ),
-                Row(
-                  children: <Widget>[
-                    const Icon(Icons.workspace_premium, size: 26, color: Color(0xFFFFD37A)),
-                    const SizedBox(width: 12),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: <Widget>[
-                          Text(
-                            status?.vipTitle ?? '轻云会员',
-                            style: const TextStyle(
-                                fontSize: 13.5,
-                                fontWeight: FontWeight.w600,
-                                color: QyColors.onDark),
-                          ),
-                          const SizedBox(height: 3),
-                          Text(
-                            status?.vipSubtitle ?? '账户状态加载中',
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: const TextStyle(
-                                fontSize: 10.5, color: Color(0xFFB9C4DB)),
-                          ),
-                        ],
-                      ),
-                    ),
-                    Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-                      decoration: const BoxDecoration(
-                        borderRadius: BorderRadius.all(Radius.circular(14)),
-                        gradient: LinearGradient(
-                          begin: Alignment(-0.5, -0.87),
-                          end: Alignment(0.5, 0.87),
-                          colors: <Color>[Color(0xFFFFD37A), Color(0xFFF5A623)],
-                        ),
-                      ),
-                      child: const Text('查看',
-                          style: TextStyle(
-                              fontSize: 11, fontWeight: FontWeight.w700, color: Color(0xFF5A3600))),
-                    ),
-                  ],
+                const SizedBox(height: 6),
+                Text(
+                  status?.vipSubtitle ?? '账户状态加载中',
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style:
+                      const TextStyle(fontSize: 12, color: Color(0xFF8A96A7)),
                 ),
               ],
             ),
           ),
-        ),
+          const SizedBox(width: 12),
+          DecoratedBox(
+            decoration: const BoxDecoration(
+              borderRadius: BorderRadius.all(Radius.circular(22)),
+              gradient: LinearGradient(
+                  colors: <Color>[Color(0xFF9B8CF5), Color(0xFF7B6BE8)]),
+            ),
+            child: TextButton(
+              onPressed: onTap,
+              style: TextButton.styleFrom(
+                foregroundColor: Colors.white,
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
+                shape: const StadiumBorder(),
+              ),
+              child: const Text('查看',
+                  style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600)),
+            ),
+          ),
+        ],
       ),
     );
   }
 }
 
-class _MeBlock extends StatelessWidget {
-  const _MeBlock({required this.children});
+class _MeStorageCard extends StatelessWidget {
+  const _MeStorageCard({required this.future, required this.onTap});
 
-  final List<Widget> children;
+  final Future<StorageSummary> future;
+  final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
     return Container(
       margin: const EdgeInsets.symmetric(horizontal: 16),
-      decoration: const BoxDecoration(
-        color: QyColors.surface,
-        borderRadius: BorderRadius.all(Radius.circular(16)),
+      padding: const EdgeInsets.all(18),
+      decoration: BoxDecoration(
+          color: Colors.white, borderRadius: BorderRadius.circular(20)),
+      child: FutureBuilder<StorageSummary>(
+        future: future,
+        builder: (BuildContext context, snapshot) {
+          final summary = snapshot.data;
+          final double progress = summary == null || summary.totalGb <= 0
+              ? 0
+              : (summary.usedGb / summary.totalGb).clamp(0.0, 1.0).toDouble();
+          return Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: <Widget>[
+              Row(
+                children: <Widget>[
+                  const Icon(Icons.cloud_outlined,
+                      size: 22, color: Color(0xFF2F8CFF)),
+                  const SizedBox(width: 8),
+                  const Expanded(
+                    child: Text('网盘空间',
+                        style: TextStyle(
+                            fontSize: 17,
+                            fontWeight: FontWeight.w600,
+                            color: Color(0xFF1A1A1A))),
+                  ),
+                  QyTapScale(
+                    onTap: onTap,
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: <Widget>[
+                        Text(
+                          summary == null
+                              ? '— / — GB'
+                              : '${summary.usedGb.toStringAsFixed(2)} GB / ${summary.totalGb.toStringAsFixed(0)} GB',
+                          style: const TextStyle(
+                              fontSize: 13, color: Color(0xFF8A96A7)),
+                        ),
+                        const Icon(Icons.chevron_right_rounded,
+                            size: 18, color: Color(0xFFC3CBD9)),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 16),
+              ClipRRect(
+                borderRadius: BorderRadius.circular(4),
+                child: LinearProgressIndicator(
+                  value: progress,
+                  minHeight: 6,
+                  backgroundColor: const Color(0xFFEDF2F8),
+                  color: const Color(0xFF2F8CFF),
+                ),
+              ),
+              const SizedBox(height: 14),
+              const Row(
+                children: <Widget>[
+                  _MeLegend(label: '文档', color: Color(0xFF2F8CFF)),
+                  SizedBox(width: 28),
+                  _MeLegend(label: '图片', color: Color(0xFF35C4E8)),
+                ],
+              ),
+            ],
+          );
+        },
       ),
-      clipBehavior: Clip.antiAlias,
-      child: Column(children: children),
     );
   }
 }
 
-class _MeCell extends StatelessWidget {
-  const _MeCell({
+class _MeLegend extends StatelessWidget {
+  const _MeLegend({required this.label, required this.color});
+
+  final String label;
+  final Color color;
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: <Widget>[
+        Container(
+            width: 7,
+            height: 7,
+            decoration: BoxDecoration(color: color, shape: BoxShape.circle)),
+        const SizedBox(width: 7),
+        Text(label,
+            style: const TextStyle(fontSize: 12, color: Color(0xFF667085))),
+      ],
+    );
+  }
+}
+
+class _MeLocalCard extends StatelessWidget {
+  const _MeLocalCard(
+      {required this.onAlbum,
+      required this.onFiles,
+      required this.onTransfers});
+
+  final VoidCallback onAlbum;
+  final VoidCallback onFiles;
+  final VoidCallback onTransfers;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      margin: const EdgeInsets.symmetric(horizontal: 16),
+      padding: const EdgeInsets.all(18),
+      decoration: BoxDecoration(
+          color: Colors.white, borderRadius: BorderRadius.circular(20)),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: <Widget>[
+          const Row(
+            children: <Widget>[
+              Icon(Icons.phone_iphone_rounded,
+                  size: 22, color: Color(0xFF2F8CFF)),
+              SizedBox(width: 8),
+              Text('本地文件',
+                  style: TextStyle(
+                      fontSize: 17,
+                      fontWeight: FontWeight.w600,
+                      color: Color(0xFF1A1A1A))),
+            ],
+          ),
+          const SizedBox(height: 18),
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: <Widget>[
+              Expanded(
+                  child: _MeGridItem(
+                      icon: Icons.folder_rounded,
+                      label: '网盘文件',
+                      color: const Color(0xFF4AA3FF),
+                      onTap: onFiles)),
+              Expanded(
+                  child: _MeGridItem(
+                      icon: Icons.image_rounded,
+                      label: '图片',
+                      color: const Color(0xFFFFB020),
+                      onTap: onAlbum)),
+              Expanded(
+                  child: _MeGridItem(
+                      icon: Icons.play_circle_fill_rounded,
+                      label: '视频',
+                      color: const Color(0xFF3E9BFF),
+                      onTap: onFiles)),
+              Expanded(
+                  child: _MeGridItem(
+                      icon: Icons.description_rounded,
+                      label: '文档',
+                      color: const Color(0xFF35A7E8),
+                      onTap: onFiles)),
+              Expanded(
+                  child: _MeGridItem(
+                      icon: Icons.swap_vert_rounded,
+                      label: '传输',
+                      color: const Color(0xFF8C7BFF),
+                      onTap: onTransfers)),
+            ],
+          ),
+          const SizedBox(height: 16),
+          Row(
+            children: <Widget>[
+              const Expanded(
+                child: Text('自动备份本地文件，释放手机空间',
+                    style: TextStyle(fontSize: 13, color: Color(0xFF667085))),
+              ),
+              TextButton(
+                onPressed: onAlbum,
+                child: const Text('开启备份',
+                    style: TextStyle(fontSize: 13, color: Color(0xFF2F6BFF))),
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _MeGridItem extends StatelessWidget {
+  const _MeGridItem({
     required this.icon,
-    required this.iconColor,
-    required this.background,
     required this.label,
-    this.value,
     required this.onTap,
+    this.value,
+    this.color = const Color(0xFF2B2B2B),
   });
 
   final IconData icon;
-  final Color iconColor;
-  final Color background;
   final String label;
-
-  /// 右侧数值区：支持任意 Widget（实时数据用 FutureBuilder/AnimatedBuilder）。
+  final VoidCallback? onTap;
   final Widget? value;
-  final VoidCallback onTap;
+  final Color color;
 
   @override
   Widget build(BuildContext context) {
     return QyTapScale(
-      onTap: onTap,
-      child: Container(
-        decoration: const BoxDecoration(
-          border: Border(top: BorderSide(color: QyColors.divider)),
-        ),
-        padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 14),
-        child: Row(
+      onTap: onTap ?? () {},
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 2, vertical: 4),
+        child: Column(
           children: <Widget>[
-            Container(
-              width: 32,
-              height: 32,
-              decoration: BoxDecoration(
-                color: background,
-                borderRadius: const BorderRadius.all(Radius.circular(10)),
-              ),
-              child: Icon(icon, size: 18, color: iconColor),
-            ),
-            const SizedBox(width: 12),
-            Expanded(
-              child: Text(label, style: const TextStyle(fontSize: 13.5, color: QyColors.ink)),
-            ),
-            if (value != null)
-              Padding(
-                padding: const EdgeInsets.only(right: 2),
-                child: value,
-              ),
-            const Icon(Icons.chevron_right, size: 18, color: QyColors.chevron),
+            Icon(icon, size: 28, color: color),
+            const SizedBox(height: 9),
+            Text(label,
+                textAlign: TextAlign.center,
+                style: const TextStyle(fontSize: 12, color: Color(0xFF333333))),
+            if (value != null) ...<Widget>[
+              const SizedBox(height: 3),
+              FittedBox(fit: BoxFit.scaleDown, child: value),
+            ],
           ],
         ),
       ),
